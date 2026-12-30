@@ -5,6 +5,7 @@
   engine <folder>       tells the studio where your own copy of the engine lies
   new <slug>            folder with a small working film to change
   example <name>        makes one of the examples: starter-mynah, floating-market, places
+  voices <language>     lists free voices, for example: voices en-US
   voice <slug>          speech at 1.00x -> voice.wav, words.json, clock.h, timing file, signs
   check <slug>          finds mistakes before anything is compiled
   look <slug> [--shot]  contact sheet: open the printed jpg and look at it
@@ -17,25 +18,29 @@
   sound <slug>          sounds, music, -14 LUFS, captions, final mp4
   proof <slug>          measures the final mp4 and makes picture sheets of every caption
 
-<slug> is a folder name under episodes/ or a path. Guide: docs/08-CUT-3D-SHOTS-TH.md
+<slug> is a folder name under episodes/ or a path. Guide: AGENTS.md
 """
 import argparse, asyncio, json, os, re, shutil, struct, subprocess, sys, wave
 from concurrent.futures import ThreadPoolExecutor
+from difflib import SequenceMatcher
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    sys.exit("The Python packages are missing. Run: python start.py")
 
 for s in (sys.stdout, sys.stderr):
     s.reconfigure(encoding="utf-8", errors="replace")
 STUDIO = ROOT = Path(__file__).resolve().parents[1]
 FF, PROBE = shutil.which("ffmpeg") or "ffmpeg", shutil.which("ffprobe") or "ffprobe"
 SR, FPS = 48000, 60
-THAI_FONT = "Leelawadee"      # comes with Windows; it is copied into each episode on your PC and is not part of this repository
-PLACES = "river sea peaks temple palace treasure reef village city sky lava forest moon market fair ruins floating".split()
-LIGHTS = "morning noon golden dusk night storm".split()
-FONTS = [Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / f for f in ("leelawad.ttf", "leelawdb.ttf")]
+WINFONTS = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+THAI = all((WINFONTS / f).exists() for f in ("leelawad.ttf", "leelawdb.ttf"))   # Leelawadee also writes Thai; Arial is the reserve for other languages
+FONT, FONTS = ("Leelawadee", [WINFONTS / "leelawad.ttf", WINFONTS / "leelawdb.ttf"]) if THAI else ("Arial", [WINFONTS / "arial.ttf", WINFONTS / "arialbd.ttf"])   # copied from your Windows, not part of this repository
 sys.path.insert(0, str(STUDIO / "tools"))
-import engine, sounds
+import build, engine, sounds
+PLACES, LIGHTS = build.PLACES, build.LIGHTS
 
 
 def stop(msg):
@@ -147,7 +152,7 @@ def start_folder(slug):
     if d.exists() and any(d.iterdir()):
         stop(f"{d} already exists and is not empty")
     if not all(f.exists() for f in FONTS):
-        stop("the Thai font Leelawadee is not on this computer. Windows: Settings > Apps > Optional features > Thai Supplemental Fonts")
+        stop(f"fonts are missing in {WINFONTS}")
     (d / "fonts").mkdir(parents=True)
     for f in FONTS:
         shutil.copy2(f, d / "fonts" / f.name)
@@ -164,7 +169,7 @@ def put_scene(src, d):
 def cmd_new(a):
     d, T = start_folder(a.slug), STUDIO / "templates" / "episode"
     shutil.copy2(T / "episode.json", d / "episode.json")
-    put_scene(T / "scene.cpp", d)
+    (d / f"{d.name.replace('-', '_')}.cpp").write_text("// ep.py writes this file from episode.json\n", encoding="utf-8")
     print(f"{d}\nChange episode.json first (words), then run: ep.py voice {a.slug}")
 
 
@@ -174,7 +179,10 @@ def cmd_example(a):
     if not T.is_dir():
         stop("there is: " + ", ".join(sorted(p.name for p in (STUDIO / "examples").iterdir() if p.is_dir())))
     d = start_folder("example-" + a.slug)
-    put_scene(next(T.glob("*.cpp")), d)
+    if list(T.glob("*.cpp")):
+        put_scene(next(T.glob("*.cpp")), d)
+    else:
+        (d / f"{d.name.replace('-', '_')}.cpp").write_text("// ep.py writes this file from episode.json\n", encoding="utf-8")
     if (T / "episode.json").exists():
         shutil.copy2(T / "episode.json", d / "episode.json")
         print(f"{d}\nNow run: ep.py voice {d.name}")
@@ -223,8 +231,8 @@ def cmd_doctor(a):
     has = shutil.which("ffmpeg") and shutil.which("ffprobe")
     filters = subprocess.run([FF, "-hide_banner", "-filters"], capture_output=True, text=True, errors="replace").stdout if has else ""
     line(has and " ass " in filters, "FFmpeg with libass", "winget install Gyan.FFmpeg   (then open a new terminal)")
-    line(any(shutil.which(c) for c in ("clang++", "g++")), "C++20 compiler (g++ or clang++)", "MSYS2 (https://www.msys2.org), then in its UCRT64 window: pacman -S mingw-w64-ucrt-x86_64-gcc, and put C:\\msys64\\ucrt64\\bin into PATH")
-    line(all(f.exists() for f in FONTS), "Thai font Leelawadee", "Windows: Settings > Apps > Optional features > Thai Supplemental Fonts")
+    line(any(shutil.which(c) for c in ("clang++", "g++")), "C++20 compiler (g++ or clang++)", "winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e")
+    line(all(f.exists() for f in FONTS), f"Font {FONT}" + ("" if THAI else " (no Thai letters: for Thai films add Thai Supplemental Fonts in the Windows settings)"), f"fonts are missing in {WINFONTS}")
     try:
         root = engine.find()
         k = engine.names(root)
@@ -232,13 +240,60 @@ def cmd_doctor(a):
         print(f"           {len(k['people'])} figures, mirror water: {'yes' if k['pool'] else 'no, painted water instead'}, film look: {'yes' if k['cine'] else 'no'}")
         subprocess.run([sys.executable, str(STUDIO / "tools" / "engine.py"), "check"], env=dict(os.environ, PYTHONUTF8="1"))
     except SystemExit:
-        line(False, "Engine Cartoon Shorts", "get your own copy from Caffeinated AI Studio (Skool), then: python tools/ep.py engine <folder cartoon-shorts>")
+        line(False, "Engine Cartoon Shorts", "run python start.py, it says what to do")
     if bad:
         stop(f"{bad} things are missing")
     print("DOCTOR OK. Next: python tools/ep.py new my-first-film")
 
 
 # ---------------------------------------------------------------- voice
+def letter_times(wb, text):
+    """One (start, end) for every letter of text, from the words the voice reported. Letters it did not report (commas, dashes) take the time of their neighbour."""
+    said, tm = "", []
+    for s, e, w in wb:
+        for c in re.sub(r"\s", "", w):
+            said, tm = said + c.lower(), tm + [(s, e)]
+    if len(tm) == len(text):
+        return tm
+    out = [None] * len(text)
+    for m in SequenceMatcher(None, text.lower(), said, autojunk=False).get_matching_blocks():
+        for k in range(m.size):
+            out[m.a + k] = tm[m.b + k]
+    for k in range(1, len(out)):
+        out[k] = out[k] or out[k - 1]
+    first = next((x for x in out if x), tm[0])
+    return [x or first for x in out]
+
+
+def own_voice(L, clean):
+    """my-voice/<line id>.wav (or .mp3, .m4a, .ogg): a recording of this line by the user. The letters are spread over the parts where somebody speaks."""
+    f = next((p for p in sorted(Path("my-voice").glob(L["id"] + ".*")) if p.suffix.lower() in sounds.KINDS), None)
+    if not f:
+        return None
+    mp3, cj, key = Path(f"vo/{L['id']}.mp3"), Path(f"vo/{L['id']}.json"), ["my-voice", f"{f.name} {f.stat().st_size} {f.stat().st_mtime_ns}", clean]
+    if not (mp3.exists() and cj.exists() and json.loads(cj.read_text(encoding="utf-8"))["key"] == key):
+        subprocess.run([FF, "-y", "-v", "error", "-i", str(f), "-ac", "1", "-ar", str(SR), "-b:a", "192k", str(mp3)], check=True)
+        y = np.abs(stereo(mp3)[:, 0])
+        n = SR // 50
+        e = y[:len(y) // n * n].reshape(-1, n).max(1)
+        loud = np.flatnonzero(e > max(0.02, 0.08 * np.percentile(e, 98)))
+        if not len(loud):
+            stop(f"{f} is silent")
+        words = clean.split()
+        letters = np.cumsum([0] + [len(x) for x in words]) / max(1, sum(map(len, words))) * (len(loud) - 1)
+        at = lambda k: float(loud[int(round(k))]) / 50
+        cj.write_text(json.dumps(dict(key=key, wb=[[at(p), max(at(p) + 0.05, at(q) + 0.02), x] for p, q, x in zip(letters, letters[1:], words)]), ensure_ascii=False), encoding="utf-8")
+    return json.loads(cj.read_text(encoding="utf-8"))["wb"]
+
+
+def cmd_voices(a):
+    """Free voices, for example: ep.py voices en-US"""
+    import edge_tts
+    for v in asyncio.run(edge_tts.list_voices()):
+        if v["ShortName"].lower().startswith(a.slug.lower()):
+            print(f"  {v['ShortName']:<42}{v['Gender']}")
+
+
 def cmd_voice(a):
     folder(a.slug)
     E = spec()
@@ -251,6 +306,9 @@ def cmd_voice(a):
     async def one(L, gate):
         v, (clean, _, _) = E["voices"][L["who"]], text_parts(L["text"])
         mp3, cj, key = Path(f"vo/{L['id']}.mp3"), Path(f"vo/{L['id']}.json"), [v["voice"], v.get("pitch", "+0Hz"), clean]
+        mine = own_voice(L, clean)
+        if mine:
+            return mine
         if cj.exists() and mp3.exists():
             d = json.loads(cj.read_text(encoding="utf-8"))
             if d["key"] == key:
@@ -295,10 +353,7 @@ def cmd_voice(a):
         y = y[int(a0 * SR):int(b0 * SR)].copy()
         f = int(0.012 * SR)
         y[-f:] *= np.linspace(1, 0, f)
-        tm = [(s, e) for s, e, w in wb for _ in re.sub(r"\s", "", w)]   # one time per letter
-        need = sum(len(re.sub(r"\s", "", c)) for c in caps)
-        if len(tm) != need:
-            stop(f"line {L['id']}: the voice read {len(tm)} letters, the text has {need}. Take out punctuation and symbols.")
+        tm = letter_times(wb, "".join(re.sub(r"\s", "", c) for c in caps))
         p = 0
         for c in caps:
             n = len(re.sub(r"\s", "", c))
@@ -325,8 +380,8 @@ def cmd_voice(a):
         print(f"  {s['id']:<14}{s['end'] - s['start']:5.2f} s | {said}\n{'':16}{mk}")
 
 
-MARKET_SIGNS = {"fm_noodle": ("ก๋วยเตี๋ยวเรือ", 150, "#FFE2A0", "#8F1F1A"), "fm_coconut": ("ขนมครก", 190, "#FFE9B8", "#1E4A34"), "fm_coffee": ("กาแฟโบราณ", 150, "#FFCF7A", "#2A1712"),
-                "fm_padthai": ("ผัดไทย", 200, "#FFF0C8", "#A3241C"), "fm_fruit": ("ผลไม้สด", 180, "#FFE08A", "#1F5A3A"), "fm_lantern": ("ร้านโคมไฟ", 165, "#FFD27A", "#5A1620")}
+MARKET_SIGNS = {"fm_noodle": ("NOODLES", 150, "#FFE2A0", "#8F1F1A"), "fm_coconut": ("COCONUT", 145, "#FFE9B8", "#1E4A34"), "fm_coffee": ("COFFEE", 170, "#FFCF7A", "#2A1712"),
+                "fm_padthai": ("PAD THAI", 150, "#FFF0C8", "#A3241C"), "fm_fruit": ("FRUIT", 190, "#FFE08A", "#1F5A3A"), "fm_lantern": ("LANTERNS", 135, "#FFD27A", "#5A1620")}
 
 
 def market_signs():
@@ -347,7 +402,7 @@ def make_signs(E):
         rows = [(s["big"], s.get("bigSize", 130), s.get("bigColor", "#FFD43B"), 122 if s.get("small") else 170)]
         if s.get("small"):
             rows.append((s["small"], s.get("smallSize", 72), s.get("smallColor", "#FFFFFF"), 252))
-        ass = f"[Script Info]\nScriptType: v4.00+\nPlayResX: {w}\nPlayResY: {h}\nWrapStyle: 2\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,Bold,BorderStyle,Outline,Shadow,Alignment\nStyle: D,{THAI_FONT},80,&H00FFFFFF,-1,1,0,0,5\n[Events]\nFormat: Layer,Start,End,Style,Text\n"
+        ass = f"[Script Info]\nScriptType: v4.00+\nPlayResX: {w}\nPlayResY: {h}\nWrapStyle: 2\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,Bold,BorderStyle,Outline,Shadow,Alignment\nStyle: D,{FONT},80,&H00FFFFFF,-1,1,0,0,5\n[Events]\nFormat: Layer,Start,End,Style,Text\n"
         ass += "".join(f"Dialogue: 0,0:00:00.00,0:00:05.00,D,{{\\pos({w // 2},{y})\\fs{z}\\1c&H{bgr(col)}&}}{t}\n" for t, z, col, y in rows)
         Path(f"signs/{n}.ass").write_text(ass, encoding="utf-8-sig")
         raw = subprocess.run([FF, "-v", "error", "-f", "lavfi", "-i", f"color=0x{c(s.get('bg', '#14181F'))}:s={w}x{h}:d=1", "-vf", f"ass=signs/{n}.ass:fontsdir=fonts,format=rgba", "-frames:v", "1", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
@@ -382,17 +437,17 @@ def check_json(E, timed=True):
             bad.append(f'line id "{L["id"]}": small letters and digits only')
         if L["who"] not in E["voices"]:
             bad.append(f'line {L["id"]}: no voice called "{L["who"]}"')
-        if re.search(r"[0-9A-Za-z(){}\[\]!?.,\"'๐-๙]", clean):
-            bad.append(f"line {L['id']}: write numbers and English as Thai words, and leave out punctuation: {clean}")
+        if re.search(r"[(){}\[\]<>*_#0-9\u0E50-\u0E59]", clean):
+            bad.append(f"line {L['id']}: write numbers as words and leave out brackets and symbols: {clean}")
         for c in caps:
             if len(c) > 20:
                 bad.append(f'line {L["id"]}: caption "{c}" has {len(c)} letters, 20 is the limit. Put a | between two words.')
-            if re.match(r"[ะัาำิีึืุูๅ็่้๊๋์ํ๎ๆ]", c):
+            if re.match(r"[\u0E30-\u0E3A\u0E45-\u0E4E]", c):
                 bad.append(f'line {L["id"]}: caption "{c}" starts in the middle of a syllable. Move the |.')
         if L.get("punch") and float(L.get("gap", 0.4)) < 0.65:
             bad.append(f'line {L["id"]}: a punchline needs "gap" 0.65 to 1.10 for its sound')
-    if total > 740:
-        bad.append(f"{total} letters is more than a minute. Cut to 680.")
+    if total > 950:
+        bad.append(f"{total} letters is more than a minute. Cut to 850, or 680 in Thai.")
     if not any(L.get("punch") for L in E["lines"]):
         warn.append('no line is marked "punch": true')
     known = sounds.catalog()
@@ -439,13 +494,18 @@ def check_json(E, timed=True):
 
 def check_cpp(E):
     from lint import lint_cpp_text, VALID_FACES, VALID_POSES, VALID_PEOPLE
+    if build.ready(E):
+        text, bad = build.scene(E, scene().stem, VALID_FACES, VALID_POSES, VALID_PEOPLE)
+        if bad:
+            return bad, []
+        keep(scene(), text)
     raw = scene().read_text(encoding="utf-8-sig")
     code = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", lambda m: "\n" * m[0].count("\n"), raw, flags=re.S))
     bad, warn = lint_cpp_text(code)
     warn = [w for w in warn if "face.cast" not in w]
     line = lambda m: code[:m.start()].count("\n") + 1
-    if re.search(r"[฀-๿]", code):
-        bad.append('Thai text in the C++ file. Put it into episode.json "signs" and use board(w, "id", ...)')
+    if re.search(r"[^\x00-\x7F]", code):
+        bad.append('only plain English letters in the C++ file. Lettering belongs into episode.json "signs", shown with board(w, "id", ...)')
     if re.search(r"\bpropLaptop\(", code):
         bad.append("use propLaptopFacingActor(...) instead of propLaptop(...)")
     for m in re.finditer(r"\bcast\(\s*\*?\w+\s*,\s*\"([^\"]+)\"", code):
@@ -453,9 +513,9 @@ def check_cpp(E):
             bad.append(f'line {line(m)}: there is no figure "{m[1]}". Valid: {", ".join(sorted(VALID_PEOPLE))}')
     for m in re.finditer(r"\b(start|react)\(\s*\w+\s*,([^;]*?)\"([^\"]*)\"(?:\s*,\s*\"([^\"]*)\")?", code):
         if m[3] and m[3] not in VALID_FACES:
-            bad.append(f'line {line(m)}: there is no face "{m[3]}" (docs/names-TH.md)')
+            bad.append(f'line {line(m)}: there is no face "{m[3]}" (docs/names.md)')
         if m[4] and m[4] not in VALID_POSES:
-            bad.append(f'line {line(m)}: there is no pose "{m[4]}" (docs/names-TH.md)')
+            bad.append(f'line {line(m)}: there is no pose "{m[4]}" (docs/names.md)')
     for m in re.finditer(r"\bboard\(\s*\*?\w+\s*,\s*\"([^\"]+)\"", code):
         if m[1] not in E.get("signs", {}):
             bad.append(f'line {line(m)}: episode.json has no sign "{m[1]}"')
@@ -554,6 +614,7 @@ def shot_bodies(code):
 def cmd_score(a):
     folder(a.slug)
     E, W = spec(), words()
+    check_cpp(E)   # writes the .cpp when the shots are JSON
     code = re.sub(r"//[^\n]*", "", scene().read_text(encoding="utf-8-sig"))
     B, S = shot_bodies(code), json.loads(Path("shots.json").read_text(encoding="utf-8"))
     n, rows = len(S), []
@@ -581,16 +642,16 @@ def cmd_score(a):
     lazy = [i for i, b in B if not on_word(b)]
     give("every shot has an event on a word", 1 - len(lazy) / n * 1.5, 15, f"nothing lands on a word in: {', '.join(lazy)}")
     empty = [i for i, b in B if not timed(b, EVENTS) and not handmade(b)]
-    give("things happen, not only faces", 1 - max(0, len(empty) / n - 0.25) * 1.6, 10, f"only acting in: {', '.join(empty)}. Add one: throwArc, dropIn, swingHit + shatter, openBox, beam, ...")
+    give("things happen, not only faces", 1 - max(0, len(empty) / n - 0.25) * 1.6, 10, f"only acting in: {', '.join(empty)}. Add one to its events: throw, drop, smash, openGift, beam, ... (C++: throwArc, dropIn, swingHit + shatter, openBox)")
     cams = [(re.search(r"\b(cam(?!era|Shake)\w+|cameraPath|fly[A-Z]\w+)\s*\(", b) or [0, "own"])[1] for _, b in B]
     same = [B[k + 1][0] for k in range(n - 1) if cams[k] == cams[k + 1] not in ("own", "cameraPath")]
     kinds = 99 if cams.count("cameraPath") + cams.count("own") > n / 2 else len(set(cams))
-    give("cameras", min(kinds / min(4, n), 1) - 0.25 * len(same), 10, f"{len(set(cams))} kinds of camera, same one twice in a row at: {', '.join(same) or '-'}. Mix flyReveal flyHero flyOrbit flyPast flyFace flyAway flyGiant")
+    give("cameras", min(kinds / min(4, n), 1) - 0.25 * len(same), 10, f"{len(set(cams))} kinds of camera, same one twice in a row at: {', '.join(same) or '-'}. Mix flyReveal flyHero flyOrbit flyPast flyFace flyAway")
     ep = [re.search(r"\bepic\(\s*\"(\w+)\"(?:\s*,\s*\"(\w+)\")?", b) for _, b in B]
     where = [m[1] if m else (re.search(r"\b(make[A-Z]\w+|bridge|stairs|under|openPlace)\b", b) or [fn])[0] for m, (fn, b) in zip(ep, B)]
     give("places", len(set(where)) / min(6, max(4, round(n * 0.6))), 10, f"only {len(set(where))} places")
     faces = set(re.findall(r"\"(\w+)\"", " ".join(re.findall(r"\b(?:start|react)\(([^;]*);", code))))
-    give("faces and poses", len(faces) / (n * 1.6), 5, f"{len(faces)} different ones in {n} shots: use docs/names-TH.md more boldly")
+    give("faces and poses", len(faces) / (n * 1.6), 5, f"{len(faces)} different ones in {n} shots: use docs/names.md more boldly")
     punch = [L for L in E["lines"] if L.get("punch")]
     give("punchlines", len(punch) / max(2, round(len(E["lines"]) / 3)), 5, "mark more lines \"punch\": true and give them gap 0.65 or more")
     dry = [L["id"] for L in punch if not any(str(q["at"]).startswith(L["id"] + ".") for q in E["sfx"])]
@@ -598,9 +659,9 @@ def cmd_score(a):
     long = [f"{s['id']} {s['end'] - s['start']:.1f} s" for s in S if s["end"] - s["start"] > 4.6]
     give("pace", 1 - len(long) / n * 2, 5, f"cut in two at a marker: {', '.join(long)}")
     own = [m[1] for m in re.finditer(r"^(?:inline\s+)?(?!WorldP|RK_SCENE)[\w:<>]+\s+(\w+)\([^;{]*\)\s*\{((?:.|\n)*?)\n\}", code, re.M) if "group()" in m[2] or "mesh(" in m[2]] or [h.name for h in Path(".").glob("*.h") if not h.name.startswith("gold_") and h.name != "clock.h"]
-    give("something made only for this story", 1 if own else 0, 10, "model one thing of this story yourself (a function that returns N): the stall, the vehicle, the object they fight about")
+    give("something made only for this story", 1 if own else 0, 10, "build one thing of this story yourself in \"props\" and use it in a shot (C++: a function that returns N): the object they fight about")
     last = timed(B[-1][1], PEAKS) + re.findall(r"\b(flyAway|flyGiant)\(", B[-1][1])
-    give("the end is the biggest picture", (len(set(last)) + min(2, handmade(B[-1][1]))) / 2, 10, f"{S[-1]['id']} needs two of: flyAway, flyGiant, fireworks, coinRain, openBox, giantCat, confetti")
+    give("the end is the biggest picture", (len(set(last)) + min(2, handmade(B[-1][1]))) / 2, 10, f"{S[-1]['id']} needs two of: camera flyAway, events fireworks, coinRain, openChest, giantCat, confetti")
     total = sum(x[1] for x in rows)
     print(f"\nSCORE {total} / 100   (cut and craft; it cannot tell whether the joke is funny)")
     for name, got, most, fix in rows:
@@ -649,7 +710,7 @@ def cmd_look(a):
         short("sheet", scene().resolve(), "--shot", a.shot, "--every", "0.25", "--cols", "6", "--width", "300")
     else:
         short("sheet", scene().resolve(), "--every", "0.9", "--cols", "9", "--width", "216")
-    print("Open that picture now and answer the 8 questions in docs/08, step 6.")
+    print("Open that picture now and answer the 6 questions in AGENTS.md.")
 
 
 def cmd_film(a):
@@ -681,13 +742,13 @@ def cmd_beauty(a):
                 t.append(f"too dark even for a scare ({r['light']:.2f}, wanted 0.12 or more)")
             continue
         if r["light"] < 0.30:
-            t.append(f"too dark ({r['light']:.2f}, wanted 0.34 to 0.72). Choose another light (golden, noon, dusk) or add w->look.expo *= 1.35;")
+            t.append(f"too dark ({r['light']:.2f}, wanted 0.34 to 0.72). Choose another light (golden, noon, dusk) or add \"bright\": 1.4 to the shot (C++: w->look.expo *= 1.4;)")
         if r["light"] > 0.80 or r["burnt"] > 0.04:
-            t.append(f"burnt white ({r['light']:.2f}). Add softLight(*w); after the place is made")
+            t.append(f"burnt white ({r['light']:.2f}). Add \"bright\": 0.7 to the shot (C++: softLight(*w); after the place is made)")
         if r["black"] > 0.10:
-            t.append(f"{r['black'] * 100:.0f}% of the picture is pure black. Use an epic(...) place, or put a lamp there: w->lamps.push_back({{{{1, 2.6, 1.6}}, hex(\"#ffd0a0\"), 2, 7}});")
+            t.append(f"{r['black'] * 100:.0f}% of the picture is pure black. Choose a lighter light, or add \"bright\": 1.4 (C++: a lamp, w->lamps.push_back({{{{1, 2.6, 1.6}}, hex(\"#ffd0a0\"), 2, 7}});)")
         if r["plain"] > 0.30:
-            t.append(f"{r['plain'] * 100:.0f}% of the background is empty. Use an epic(...) place, or something behind the actor: chedi, palm, petals, lanterns, serpentPass")
+            t.append(f"{r['plain'] * 100:.0f}% of the background is empty. Choose another number or place, or fill it: \"air\": [\"lanterns\"] or [\"birdsFly\"], event dragonPass")
         if r["change"] < 0.10:
             t.append("looks almost the same as the shot before. Change the place, the light or the camera distance")
         if r["still"] > 0.5 or r["moving"] < 0.04:
@@ -699,7 +760,7 @@ def cmd_beauty(a):
             todo[i].append("stands still. Use a camera that never parks: flyHero, flyOrbit, flyPast, flyFace, and let one event land on the word")
     if len(poor) > max(1, len(R) // 4):
         for i in poor:
-            todo[i].append("only one or two colours. Add a second colour family: lanternString, petals, confetti, a coloured lamp, or another light")
+            todo[i].append("only one or two colours. Add a second colour: \"air\": [\"petals\"] or [\"lanterns\"], event confetti, or another light")
     print(f"\n  {'shot':14}{'light':>7}{'motion':>8}{'still':>7}{'hues':>6}{'empty':>7}{'change':>8}")
     for r in R:
         print(f"  {r['id']:14}{r['light']:7.2f}{r['moving']:8.2f}{r['still']:6.1f}s{r['hues']:6d}{r['plain']:7.2f}{r['change']:8.2f}  {'FIX' if todo[r['id']] else 'dark on purpose' if r['id'] in dark else 'ok'}")
@@ -788,7 +849,7 @@ def cmd_sound(a):
     H = "[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\n"
     for who, c in E["voices"].items():
         h = c.get("color", "#FFFFFF").lstrip("#")
-        H += f"Style: {who},{THAI_FONT},98,&H00{h[4:]}{h[2:4]}{h[:2]},&H00181014,&H96000000,-1,1,9,4,5,60,60,520\n"
+        H += f"Style: {who},{FONT},98,&H00{h[4:]}{h[2:4]}{h[:2]},&H00181014,&H96000000,-1,1,9,4,5,60,60,520\n"
     H += "\n[Events]\nFormat: Layer,Start,End,Style,Text\n"
     al = W["aligned"]
     for i, x in enumerate(al):
@@ -865,7 +926,7 @@ def cmd_proof(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("doctor", cmd_doctor), ("engine", cmd_engine), ("new", cmd_new), ("example", cmd_example), ("skill", cmd_skill), ("voice", cmd_voice), ("check", cmd_check), ("look", cmd_look), ("film", cmd_film), ("score", cmd_score), ("draft", cmd_draft), ("finish", cmd_finish), ("beauty", cmd_beauty), ("sound", cmd_sound), ("proof", cmd_proof)):
+    for name, fn in (("doctor", cmd_doctor), ("engine", cmd_engine), ("new", cmd_new), ("example", cmd_example), ("skill", cmd_skill), ("voice", cmd_voice), ("voices", cmd_voices), ("check", cmd_check), ("look", cmd_look), ("film", cmd_film), ("score", cmd_score), ("draft", cmd_draft), ("finish", cmd_finish), ("beauty", cmd_beauty), ("sound", cmd_sound), ("proof", cmd_proof)):
         q = sub.add_parser(name)
         if name == "engine":
             q.add_argument("folder")

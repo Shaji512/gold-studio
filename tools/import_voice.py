@@ -73,7 +73,7 @@ def letters(text, words, dur):
 def by_words(y, M, texts):
     """pieces cut where the words of one line end and the next begin: right even when a pause inside a line is longer than one between lines"""
     z16 = np.interp(np.arange(0, len(y), SR / 16000), np.arange(len(y)), y).astype("f4")
-    seg, _ = M.transcribe(z16, language="th", word_timestamps=True, beam_size=5)
+    seg, _ = M.transcribe(z16, language=None, word_timestamps=True, beam_size=5)
     words = [(w.start, w.end, w.word) for s in seg for w in s.words]
     t, same = letters("".join(texts), words, len(y) / SR)
     quiet, cut, n = [(p, q) for p, q in silences(y) if q - p > 0.22], [], 0
@@ -115,7 +115,7 @@ def main():
         z16 = np.interp(np.arange(0, len(z), SR / 16000), np.arange(len(z)), z).astype("f4")
         best = None
         for hint in (clean, None):  # the hint can make Whisper skip words, so a second try goes without it
-            seg, _ = M.transcribe(z16, language="th", word_timestamps=True, initial_prompt=hint, beam_size=5)
+            seg, _ = M.transcribe(z16, language=None, word_timestamps=True, initial_prompt=hint, beam_size=5)
             words = [(w.start, w.end, w.word) for s in seg for w in s.words]
             t, same = letters(bare(clean), words, len(z) / SR)
             if best is None or same > best[1]:

@@ -1,0 +1,75 @@
+{
+  "title": "Slightly large",
+  "voices": {
+    "N": {"voice": "en-US-ChristopherNeural", "pitch": "+0Hz", "color": "#FFFFFF"},
+    "M": {"voice": "en-US-AndrewMultilingualNeural", "pitch": "+15Hz", "color": "#FFD43B"}
+  },
+  "lines": [
+    {"id": "n1", "who": "N", "text": "Max {open}bought a cat |on the internet.", "gap": 0.35},
+    {"id": "n2", "who": "N", "text": "The ad said |{big}slightly large.", "gap": 0.95, "punch": true},
+    {"id": "m1", "who": "M", "text": "That is not |slightly!", "gap": 0.75, "punch": true},
+    {"id": "n3", "who": "N", "text": "So he {snack}threw a snack |into the sea.", "gap": 0.4},
+    {"id": "n4", "who": "N", "text": "The cat came back |with {drop}an anchor.", "gap": 0.95, "punch": true},
+    {"id": "n5", "who": "N", "text": "He left it |in the forest.", "gap": 0.35},
+    {"id": "n6", "who": "N", "text": "It was home |{home}before him.", "gap": 0.85, "punch": true},
+    {"id": "n7", "who": "N", "text": "He left it |on the {moon}moon.", "gap": 0.35},
+    {"id": "n8", "who": "N", "text": "It came back |with {ufo}new friends.", "gap": 0.95, "punch": true},
+    {"id": "n9", "who": "N", "text": "That night, |a {ghost}ghost came in.", "gap": 0.35},
+    {"id": "n10", "who": "N", "text": "The cat |{eye}looked at it.", "gap": 0.45},
+    {"id": "n11", "who": "N", "text": "The ghost {sorry}said |sorry and left.", "gap": 0.9, "punch": true},
+    {"id": "n12", "who": "N", "text": "So Max gave it |{stars}five stars.", "gap": 0.35},
+    {"id": "n13", "who": "N", "text": "Then he read |the {line}last line.", "gap": 0.6},
+    {"id": "n14", "who": "N", "text": "Ships with |{mother}its mother.", "gap": 1.1, "punch": true}
+  ],
+  "props": {
+    "anchor": [{"shape": "bar", "from": [0, 0.12, 0], "to": [0, 1.0, 0], "thick": 0.09, "color": "#5f7488"}, {"shape": "bar", "from": [-0.26, 0.84, 0], "to": [0.26, 0.84, 0], "thick": 0.07, "color": "#5f7488"}, {"shape": "bar", "from": [0, 0.1, 0], "to": [-0.36, 0.38, 0], "thick": 0.09, "color": "#5f7488"}, {"shape": "bar", "from": [0, 0.1, 0], "to": [0.36, 0.38, 0], "thick": 0.09, "color": "#5f7488"}, {"shape": "ball", "size": [0.13, 0.13, 0.07], "at": [0, 1.08, 0], "color": "#ffd43b"}],
+    "fish": [{"shape": "ball", "size": [0.22, 0.13, 0.09], "at": [0, 0.15, 0], "color": "#ff8a3c"}, {"shape": "ball", "size": [0.08, 0.14, 0.04], "at": [-0.24, 0.15, 0], "color": "#ffb347"}, {"shape": "ball", "size": [0.03, 0.03, 0.03], "at": [0.13, 0.19, 0.07], "color": "#101418"}]
+  },
+  "shots": [
+    {"id": "s01_box", "from": "n1", "place": "village noon 2", "cast": [{"who": "max", "face": "cheerful", "pose": "relaxed", "reacts": [{"on": "n1.open", "face": "surprised", "pose": "armsUp"}]}], "events": [{"do": "openGift", "on": "n1.open"}], "camera": "flyHero", "hits": [{"do": "shake", "on": "n1.open"}]},
+    {"id": "s02_big", "from": "n2", "place": "city golden 1", "cast": [{"who": "max", "at": "left", "face": "happy", "pose": "hipsHands", "reacts": [{"on": "n2.big", "face": "shock", "pose": "armsUp"}]}], "events": [{"do": "giantCat", "on": "n2.big"}], "hits": [{"do": "shake", "on": "n2.big"}]},
+    {"id": "s03_max", "from": "m1", "place": "city noon 3", "cast": [{"who": "max", "face": "panic", "pose": "point", "says": "m1", "mood": "shout"}], "events": [{"do": "burst", "on": "m1.end"}], "camera": "flyFace"},
+    {"id": "s04_snack", "from": "n3", "place": "sea noon 3", "cast": [{"who": "max", "at": "left", "face": "smug", "pose": "stand", "reacts": [{"on": "n3.snack", "face": "grin", "pose": "point"}]}], "events": [{"do": "throw", "on": "n3.snack", "prop": "fish"}, {"do": "splash", "on": "n3.snack + 0.8"}], "camera": "flyPast"},
+    {"id": "s05_anchor", "from": "n4", "place": "sea golden 2", "cast": [{"who": "max", "face": "smug", "pose": "hipsHands", "reacts": [{"on": "n4.drop", "face": "shock", "pose": "armsUp"}]}], "events": [{"do": "drop", "on": "n4.drop", "prop": "anchor"}], "camera": "flyOrbit", "hits": [{"do": "shake", "on": "n4.drop"}]},
+    {"id": "s06_forest", "from": "n5", "place": "forest dusk 2", "cast": [{"who": "max", "face": "suspicious", "pose": "strut", "reacts": [{"on": "n5.end", "face": "relieved", "pose": "wave"}]}], "events": [{"do": "sparkle", "on": "n5.end"}], "camera": "flyReveal", "air": ["fireflies"]},
+    {"id": "s07_home", "from": "n6", "place": "village night 1", "cast": [{"who": "max", "at": "left", "face": "tired", "pose": "slump", "reacts": [{"on": "n6.home", "face": "terror", "pose": "armsUp"}]}], "events": [{"do": "giantCat", "on": "n6.home"}], "air": ["lanterns"], "hits": [{"do": "shake", "on": "n6.home"}]},
+    {"id": "s08_moon", "from": "n7", "place": "moon night 1", "cast": [{"who": "max", "face": "smug", "pose": "stand", "reacts": [{"on": "n7.moon", "face": "grin", "pose": "wave"}]}], "events": [{"do": "giantCat", "on": "n7.moon"}]},
+    {"id": "s09_ufo", "from": "n8", "place": "market dusk 1", "cast": [{"who": "max", "face": "relieved", "pose": "relaxed", "reacts": [{"on": "n8.ufo", "face": "shock", "pose": "armsUp"}], "trembles": "n8.ufo"}], "events": [{"do": "ufo", "on": "n8.ufo"}], "camera": "flyPast", "flip": true, "hits": [{"do": "shake", "on": "n8.ufo"}]},
+    {"id": "s10_ghost", "from": "n9", "place": "ruins night 1", "cast": [{"who": "max", "face": "asleep", "pose": "stand", "reacts": [{"on": "n9.ghost", "face": "terror", "pose": "brace"}]}], "events": [{"do": "ghost", "on": "n9.ghost"}, {"do": "lightning", "on": "n9.ghost"}], "camera": "flyFace"},
+    {"id": "s11_eye", "from": "n10", "place": "ruins storm 2", "cast": [{"who": "max", "at": "left", "face": "nervous", "pose": "shrug", "reacts": [{"on": "n10.eye", "face": "notice", "pose": "point"}]}], "events": [{"do": "giantCat", "on": "n10.eye"}]},
+    {"id": "s12_sorry", "from": "n11", "place": "temple dusk 1", "cast": [{"who": "max", "face": "suspicious", "pose": "think", "reacts": [{"on": "n11.sorry", "face": "laugh", "pose": "wave"}]}], "events": [{"do": "ghost", "on": "n11.sorry"}], "camera": "flyOrbit", "flip": true, "air": ["petals"]},
+    {"id": "s13_stars", "from": "n12", "place": "fair night 1", "cast": [{"who": "max", "face": "happy", "pose": "relaxed", "reacts": [{"on": "n12.stars", "face": "grin", "pose": "armsUp"}]}], "events": [{"do": "fireworks", "on": "n12.stars"}, {"do": "confetti", "on": "n12.stars"}], "camera": "flyReveal"},
+    {"id": "s14_line", "from": "n13", "place": "floating dusk 1", "cast": [{"who": "max", "face": "content", "pose": "holdPhone", "reacts": [{"on": "n13.line", "face": "nervousPeak"}], "trembles": "n13.line"}], "events": [], "camera": "flyFace", "sign": "ad"},
+    {"id": "s15_mother", "from": "n14", "place": "sky golden 1", "cast": [{"who": "max", "at": "left", "face": "nervous", "pose": "stand", "reacts": [{"on": "n14.mother", "face": "terror", "pose": "armsUp"}]}], "events": [{"do": "giantAngryCat", "on": "n14.mother", "size": 1.6}, {"do": "lightning", "on": "n14.mother"}], "hits": [{"do": "shake", "on": "n14.mother"}, {"do": "speedLines", "on": "n14.mother"}]}
+  ],
+  "signs": {
+    "ad": {"bg": "#14181F", "edge": "#FFD43B", "big": "CAT", "bigColor": "#FFD43B", "small": "slightly large", "smallColor": "#FFFFFF"}
+  },
+  "sfx": [
+    {"at": "n1.open", "sound": "pop", "len": 0.5, "gain": 0.4},
+    {"at": "n2.big", "sound": "boom", "len": 0.9, "gain": 0.4},
+    {"at": "n2.end", "sound": "scare", "len": 0.9},
+    {"at": "m1.end", "sound": "crickets", "len": 0.75},
+    {"at": "n3.snack", "sound": "swish", "len": 0.5, "gain": 0.4},
+    {"at": "n4.drop", "sound": "crash", "len": 0.8, "gain": 0.4},
+    {"at": "n4.end", "sound": "bonk", "len": 0.9},
+    {"at": "n6.home", "sound": "boom", "len": 0.8, "gain": 0.4},
+    {"at": "n6.end", "sound": "sad_trombone", "len": 1},
+    {"at": "n7.moon", "sound": "slide_up", "len": 0.6, "gain": 0.3},
+    {"at": "n8.end", "sound": "magic", "len": 0.9},
+    {"at": "n9.ghost", "sound": "thunder", "len": 1, "gain": 0.4},
+    {"at": "n10.eye", "sound": "riser", "len": 0.8, "gain": 0.3},
+    {"at": "n11.end", "sound": "rimshot", "len": 0.9},
+    {"at": "n12.stars", "sound": "tada", "len": 1, "gain": 0.35},
+    {"at": "n13.line", "sound": "heartbeat", "len": 1, "gain": 0.4},
+    {"at": "n14.mother", "sound": "boom", "len": 1, "gain": 0.4},
+    {"at": "n14.end", "sound": "scare", "len": 1.1}
+  ],
+  "music": [
+    {"from": "s01_box", "track": "01"},
+    {"from": "s07_home", "track": "03"},
+    {"from": "s10_ghost", "track": "02"},
+    {"from": "s13_stars", "track": "04"},
+    {"from": "s15_mother", "track": "02"}
+  ]
+}

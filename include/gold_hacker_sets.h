@@ -77,7 +77,7 @@ inline std::shared_ptr<World> makeBunkerWarRoom(bool redAlert, const Tex& mainTe
   return w;
 }
 
-/** SET 2: Pa Yo's Street-Racer Motorcycle Garage Cyber Den (Wave 125i Tuning Shop!) */
+/** SET 2: The Street-Racer Motorcycle Garage Cyber Den (Wave 125i Tuning Shop!) */
 inline std::shared_ptr<World> makeRacerGarageSet(const Tex& bannerTex) {
   auto w = std::make_shared<World>("roomNight");
   w->look.face.cast = "#e2f5ea";
@@ -118,7 +118,7 @@ inline std::shared_ptr<World> makeRacerGarageSet(const Tex& bannerTex) {
     }
   }
 
-  // Red Mechanic Pegboard + Chrome "ท่อผ่า" Racing Exhaust Pipes mounted on left & right walls!
+  // Red Mechanic Pegboard + Chrome Racing Exhaust Pipes mounted on left & right walls!
   for (int s : {-1, 1}) {
     stat->add(box({0.85, 0.95, 0.05}, {s * 1.58, 1.75, -2.24}, redChest, {.r = 0.015}));
     stat->add(bar({s * 1.32, 1.62, -2.18}, {s * 1.80, 1.92, -2.18}, 0.055, chrome, true));
@@ -143,7 +143,7 @@ inline std::shared_ptr<World> makeRacerGarageSet(const Tex& bannerTex) {
   stat->add(bar({-0.84, 1.04, -0.24}, {-0.96, 1.02, -0.20}, 0.030, surf("#00e676", {.emit = 0.8}), true));
   stat->add(mesh(cylinderGeo(0.06, 0.06, 0.05, 16), neonYellow, {-0.54, 1.03, -0.32}));
 
-  // Pa Yo's Neon-Green Gaming Laptop FACING PA YO (-Z, slight 3/4 yaw so screen faces him & cyber V-lid faces camera!)
+  // The Neon-Green Gaming Laptop FACING THE ACTOR (-Z, slight 3/4 yaw so screen faces him & cyber V-lid faces camera!)
   stat->add(propLaptopFacingActor(0.08, 0.825, -0.46, "#00e676", 108, -14.0));
   stat->add(place(propDrinkCup(), 0.72, 0.825, -0.26));
 
@@ -157,7 +157,7 @@ inline std::shared_ptr<World> makeRacerGarageSet(const Tex& bannerTex) {
   return w;
 }
 
-/** SET 3: Sia Nut's Obsidian Gothic Dark-Web Sanctum (Purple/Indigo Cyber Cathedral + Empty Mousepad!) */
+/** SET 3: The Obsidian Gothic Dark-Web Sanctum (Purple/Indigo Cyber Cathedral + Empty Mousepad!) */
 inline std::shared_ptr<World> makeDarkWebSanctum(const Tex& topTex, bool showDeskAndEmptyMousepad = true) {
   auto w = std::make_shared<World>("roomNight");
   w->look.face.cast = "#e2ddf7";
@@ -194,10 +194,10 @@ inline std::shared_ptr<World> makeDarkWebSanctum(const Tex& topTex, bool showDes
     for (double x : {-0.86, 0.86}) {
       stat->add(box({0.18, 0.75, 0.64}, {x, 0.375, -0.36}, surf("#171329"), {.r = 0.015}));
     }
-    // Sia Nut's Matte-Black Laptop FACING SIA NUT (-Z, screen facing him, crimson cyber V-lid facing camera!)
+    // The Matte-Black Laptop FACING THE ACTOR (-Z, screen facing him, crimson cyber V-lid facing camera!)
     stat->add(propLaptopFacingActor(-0.26, 0.815, -0.46, "#f43f5e", 110, 14.0));
 
-    // HERO GAG PROP: Bright RGB Cyan Mousepad on Sia Nut's right side — 100% EMPTY + Snapped Frayed USB Wire!
+    // HERO GAG PROP: Bright RGB Cyan Mousepad on the right side — 100% EMPTY + Snapped Frayed USB Wire!
     stat->add(box({0.34, 0.014, 0.28}, {0.34, 0.818, -0.34}, cyanPad, {.r = 0.006}));
     stat->add(box({0.30, 0.016, 0.24}, {0.34, 0.820, -0.34}, surf("#0f172a"), {.r = 0.004}));
     Geo cutCord = tubeGeo({{-0.06, 0.825, -0.44}, {0.12, 0.830, -0.42}, {0.26, 0.826, -0.36}}, 0.009, 8, 16, false);

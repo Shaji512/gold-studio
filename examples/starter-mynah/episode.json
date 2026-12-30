@@ -1,15 +1,15 @@
 {
-  "title": "ผู้จัดการกะดึก",
+  "title": "The night manager",
   "voices": {
-    "N": {"voice": "th-TH-NiwatNeural", "pitch": "+0Hz", "color": "#FFFFFF"},
+    "N": {"voice": "en-US-ChristopherNeural", "pitch": "+0Hz", "color": "#FFFFFF"},
     "K": {"voice": "en-US-AndrewMultilingualNeural", "pitch": "+30Hz", "color": "#7AE2FF"}
   },
   "lines": [
-    {"id": "n1", "who": "N", "text": "ร้านนี้ตอนตีสาม |มี{boss}ผู้จัดการ|เป็นนก", "gap": 0.80, "punch": true},
-    {"id": "n2", "who": "N", "text": "เก่งเดินเข้ามา |{ask}ขอลดราคา", "gap": 0.35},
-    {"id": "k1", "who": "K", "text": "พี่ครับ |ลดให้หน่อย", "gap": 0.75, "punch": true},
-    {"id": "n3", "who": "N", "text": "ผู้จัดการตอบ|{hit}ทันที", "gap": 1.00, "punch": true},
-    {"id": "n4", "who": "N", "text": "สรุปคืนนั้น |เก่งจ่ายเต็ม |แถม{helm}ซื้อหมวก", "gap": 1.10, "punch": true}
+    {"id": "n1", "who": "N", "text": "At night this shop |has a bird |for a {boss}boss.", "gap": 0.80, "punch": true},
+    {"id": "n2", "who": "N", "text": "Ken walks in |and {ask}asks for |a discount.", "gap": 0.35},
+    {"id": "k1", "who": "K", "text": "Please, sir. |Just a little off?", "gap": 0.75, "punch": true},
+    {"id": "n3", "who": "N", "text": "The boss answers |{hit}at once.", "gap": 1.00, "punch": true},
+    {"id": "n4", "who": "N", "text": "Ken paid |the full price, |{helm}plus a helmet.", "gap": 1.10, "punch": true}
   ],
   "shots": [
     {"id": "s01_boss", "from": "n1"},
@@ -19,8 +19,8 @@
     {"id": "s05_pay", "from": "n4"}
   ],
   "signs": {
-    "shop": {"bg": "#14181F", "edge": "#FFD43B", "big": "ร้านเฮียเอี้ยง", "bigColor": "#FFD43B", "small": "ลดราคา คิดเป็นหัว", "smallColor": "#FFFFFF"},
-    "helmet": {"bg": "#0B6B3A", "edge": "#FFD43B", "big": "หมวกขายดี", "bigColor": "#FFFFFF", "small": "หลังตีสาม", "smallColor": "#FFD43B"}
+    "shop": {"bg": "#14181F", "edge": "#FFD43B", "big": "MYNAH MART", "bigColor": "#FFD43B", "small": "no discounts", "smallColor": "#FFFFFF"},
+    "helmet": {"bg": "#0B6B3A", "edge": "#FFD43B", "big": "HELMETS", "bigColor": "#FFFFFF", "small": "best seller", "smallColor": "#FFD43B"}
   },
   "sfx": [
     {"at": "n1.boss", "sound": "boom", "len": 0.9, "gain": 0.4},

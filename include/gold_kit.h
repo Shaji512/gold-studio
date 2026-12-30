@@ -1,5 +1,5 @@
-// gold_kit.h - the shot kit taken out of CS-EP04 "มาเฟียสะพานลอย". Everything here has been through a finished film.
-// Use it with docs/08-CUT-3D-SHOTS-TH.md. Copied into each episode by `ep.py new`; signs/ sits next to it.
+// gold_kit.h - the shot kit. Everything here has been through a finished film.
+// Use it with docs/cpp.md. Copied into each episode by `ep.py new`; signs/ sits next to it.
 // Axes: x right, y up, z towards the camera. Metres. A standing figure's head is at about y = 1.45. Actors stand near z = -0.4 .. 0.
 #pragma once
 #include "gold_hacker_sets.h"

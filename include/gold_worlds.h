@@ -1,5 +1,5 @@
 // gold_worlds.h - whole places in one line. auto w = epic("sea", "golden", 3); then put your actors on it.
-// Pictures of all of them: docs/09-worlds.jpg. Guide: docs/09-BEAUTY-FOR-SMALL-MODELS-TH.md
+// Pictures of all of them: docs/places.jpg. Guide: docs/cpp.md
 // Axes: x right, y up, z towards the camera, metres.
 #pragma once
 #include "gold_kit.h"

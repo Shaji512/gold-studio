@@ -352,7 +352,7 @@ inline N propHospitalBed(bool flatlineRed = false) {
   return g;
 }
 
-/** 19. Traditional Thai Spirit Shrine (ศาลพระภูมิ/ศาลเจ้า) in crimson & gold with glowing incense! */
+/** 19. Traditional Thai Spirit Shrine in crimson & gold with glowing incense! */
 inline N propSpiritShrine() {
   N g = group();
   Mat pillar = surf("#e2e8f0", {.pattern = Pat::Block, .w = 0.4, .h = 0.4, .local = true});

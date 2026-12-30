@@ -16,16 +16,42 @@ POSES = {"crossed": "hipsHands", "facepalm": "think", "victory": "armsUp", "typi
 PEOPLE = {"ken": "leo", "ton": "leo", "som": "ivy", "mali": "ivy", "fah": "ivy", "yai": "ivy", "delta": "ivy", "boss": "max", "rock": "max", "dr": "gus", "kong": "gus"}
 
 
+def more_path():
+    """Programs that winget has just installed are on the PATH of new terminals only: add their folders here."""
+    base = Path(os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet"))
+    if os.name == "nt" and base.is_dir():
+        found = [base / "Links", *base.glob("Packages/BrechtSanders.WinLibs*/mingw64/bin"), *base.glob("Packages/Gyan.FFmpeg*/*/bin")]
+        have = os.environ["PATH"].split(os.pathsep)
+        os.environ["PATH"] = os.pathsep.join(have + [str(f) for f in found if f.is_dir() and str(f) not in have])
+
+
+more_path()
+
+
+def downloads():
+    """The Downloads folder, also when the user moved it to another drive."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+            return Path(os.path.expandvars(winreg.QueryValueEx(k, "{374DE290-123F-4565-9164-39C4925E467B}")[0]))
+    except (ImportError, OSError):
+        return Path.home() / "Downloads"
+
+
 def good(p):
     return p and (Path(p) / "scripts" / "short.py").is_file() and (Path(p) / "engine" / "src" / "kit.h").is_file()
 
 
-def find():
+def look():
     saved = json.loads(SAVED.read_text(encoding="utf-8"))["path"] if SAVED.exists() else None
-    for p in (os.environ.get("GOLD_ENGINE"), saved, REPO / "cartoon-shorts", REPO.parent / "cartoon-shorts", Path.home() / ".claude" / "skills" / "cartoon-shorts"):
+    home, down = Path.home(), downloads()
+    for p in (os.environ.get("GOLD_ENGINE"), saved, REPO / "cartoon-shorts", REPO.parent / "cartoon-shorts", home / ".claude" / "skills" / "cartoon-shorts", down / "cartoon-shorts", down / "cartoon-shorts" / "cartoon-shorts", home / "Desktop" / "cartoon-shorts"):
         if good(p):
             return Path(p).resolve()
-    sys.exit("\nSTOP: the engine is not here yet. Get your own copy of Cartoon Shorts from Caffeinated AI Studio (Skool), unpack it, then run:\n  python tools/ep.py engine \"<folder cartoon-shorts>\"\n")
+
+
+def find():
+    return look() or sys.exit("\nSTOP: the engine is not here yet. Run: python start.py   It says what the user has to do.\n")
 
 
 def names(root):

@@ -40,7 +40,7 @@ def lint_cpp_text(code: str) -> tuple[list[str], list[str]]:
     warnings = []
 
     if ".captions" in code:
-        errors.append("Do NOT set f.captions in C++! C++ Font::Impl lacks Thai OpenType GPOS vowel/tone stacking. Leave f.captions empty: ep.py sound burns the captions in.")
+        errors.append("Do not set f.captions in C++. Leave f.captions empty: ep.py sound burns the captions in.")
 
     # Check face, pose, look, Actor person literals
     for m in re.finditer(r'\.face\s*=\s*"([^"]+)"', code):

@@ -1,29 +1,31 @@
 {
-  "title": "เบ็ดของเก่ง",
+  "title": "The itchy dragon",
   "voices": {
-    "N": {"voice": "th-TH-NiwatNeural", "pitch": "+0Hz", "color": "#FFFFFF"},
-    "K": {"voice": "en-US-AndrewMultilingualNeural", "pitch": "+30Hz", "color": "#7AE2FF"}
+    "N": {"voice": "en-US-ChristopherNeural", "pitch": "+0Hz", "color": "#FFFFFF"},
+    "K": {"voice": "en-US-AndrewMultilingualNeural", "pitch": "+20Hz", "color": "#7AE2FF"}
   },
   "lines": [
-    {"id": "n1", "who": "N", "text": "เก่งไปทะเล |{calm}หวังจะพักผ่อน", "gap": 0.35},
-    {"id": "n2", "who": "N", "text": "ลองหย่อนเบ็ด |{hit}ได้พญานาค", "gap": 1.00, "punch": true},
-    {"id": "k1", "who": "K", "text": "ผมขอโทษครับ |ผมไม่ได้ตั้งใจ", "gap": 0.75, "punch": true},
-    {"id": "n3", "who": "N", "text": "พญานาคบอก |{free}ไม่เป็นไร", "gap": 0.40},
-    {"id": "n4", "who": "N", "text": "คันพอดี |ให้{rich}ทองทั้งถ้ำ", "gap": 1.10, "punch": true}
+    {"id": "n1", "who": "N", "text": "Leo {cast}threw his hook |into the sea.", "gap": 0.35},
+    {"id": "n2", "who": "N", "text": "It {hit}caught |a dragon.", "gap": 0.95, "punch": true},
+    {"id": "k1", "who": "K", "text": "I am so sorry! |It was an accident!", "gap": 0.75, "punch": true},
+    {"id": "n3", "who": "N", "text": "But the dragon |{free}smiled.", "gap": 0.4},
+    {"id": "n4", "who": "N", "text": "That spot itched |for {rich}a hundred years.", "gap": 1.1, "punch": true}
   ],
-  "shots": [
-    {"id": "s01_sea", "from": "n1"},
-    {"id": "s02_pull", "from": "n2"},
-    {"id": "s03_beg", "from": "k1"},
-    {"id": "s04_court", "from": "n3"},
-    {"id": "s05_gold", "from": "n4"}
-  ],
-  "signs": {
-    "shop": {"bg": "#14181F", "edge": "#FFD43B", "big": "ตัวอย่างป้าย", "bigColor": "#FFD43B", "small": "บรรทัดเล็ก", "smallColor": "#FFFFFF"}
+  "props": {
+    "hook": [{"shape": "bar", "from": [0, 0.5, 0], "to": [0, 0.1, 0], "thick": 0.05, "color": "#d8dde6"}, {"shape": "bar", "from": [0, 0.1, 0], "to": [0.2, 0, 0], "thick": 0.05, "color": "#d8dde6"}, {"shape": "bar", "from": [0.2, 0, 0], "to": [0.32, 0.2, 0], "thick": 0.05, "color": "#d8dde6"}, {"shape": "ball", "size": [0.09, 0.09, 0.09], "at": [0, 0.55, 0], "color": "#ff4040"}]
   },
+  "shots": [
+    {"id": "s01_sea", "from": "n1", "place": "sea noon 0", "cast": [{"who": "leo", "at": "left", "face": "cheerful", "pose": "relaxed", "reacts": [{"on": "n1.cast", "face": "grin", "pose": "point"}]}], "events": [{"do": "throw", "on": "n1.cast", "prop": "hook"}], "camera": "flyReveal"},
+    {"id": "s02_pull", "from": "n2", "place": "river storm 1", "cast": [{"who": "leo", "at": "left", "face": "nervous", "pose": "shrug", "reacts": [{"on": "n2.hit", "face": "shock", "pose": "armsUp", "pop": 1.2}], "trembles": "n2.hit"}], "events": [{"do": "splash", "on": "n2.hit"}, {"do": "dragon", "on": "n2.hit"}], "camera": "flyPast", "hits": [{"do": "shake", "on": "n2.hit"}]},
+    {"id": "s03_sorry", "from": "k1", "place": "forest dusk 0", "cast": [{"who": "leo", "face": "sad", "pose": "slump", "says": "k1", "mood": "worried", "reacts": [{"on": "k1.end + 0.2", "face": "nervous"}]}], "events": [{"do": "sparkle", "on": "k1.end"}], "camera": "flyFace", "air": ["fireflies"]},
+    {"id": "s04_smile", "from": "n3", "place": "palace night 1", "cast": [{"who": "leo", "face": "nervous", "pose": "stand", "reacts": [{"on": "n3.free", "face": "surprised", "pose": "armsUp"}]}], "events": [{"do": "beam", "on": "n3.free"}], "camera": "flyHero", "flip": true},
+    {"id": "s05_gold", "from": "n4", "place": "treasure golden 0", "cast": [{"who": "leo", "face": "shock", "pose": "armsUp", "reacts": [{"on": "n4.rich", "face": "smug", "pose": "hipsHands"}]}], "events": [{"do": "coinRain", "on": "start"}, {"do": "confetti", "on": "n4.rich"}], "camera": "flyAway"}
+  ],
+  "signs": {},
   "sfx": [
+    {"at": "n1.cast", "sound": "swish", "len": 0.5, "gain": 0.4},
     {"at": "n2.hit", "sound": "boom", "len": 0.9, "gain": 0.4},
-    {"at": "n2.end", "sound": "bonk", "len": 0.9},
+    {"at": "n2.end", "sound": "splash", "len": 0.9},
     {"at": "k1.end", "sound": "crickets", "len": 0.75},
     {"at": "n4.end", "sound": "cash", "len": 1.0}
   ],

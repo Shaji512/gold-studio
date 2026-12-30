@@ -1,19 +1,19 @@
-# อะไรเป็นของใคร / What belongs to whom
+# What belongs to whom
 
-| ส่วน | สิทธิ์ |
+| Part | Licence |
 |---|---|
-| โค้ด เอกสาร ฉาก และเทมเพลตใน repo นี้ | MIT ดู `LICENSE` |
-| `assets/sounds`, `assets/music` | สังเคราะห์จากตัวเลขด้วย `tools/sounds.py` ไม่ได้อัดหรือดูดจากที่ใด ยกให้เป็น CC0 |
-| ภาพใน `docs/` | ภาพที่เรนเดอร์ออกมาจากเครื่องมือชุดนี้ |
+| Code, guides, places and templates in this repository | MIT, see `LICENSE` |
+| `assets/sounds`, `assets/music` | made from numbers by `tools/sounds.py`, nothing recorded or copied. CC0 |
+| Pictures and films in `docs/` | rendered with these tools |
 
-**ไม่ได้อยู่ใน repo นี้ และต้องหามาเอง**
+**Not in this repository. Everybody gets these themselves:**
 
-| ส่วน | เจ้าของ | เงื่อนไข |
+| Part | Owner | Terms |
 |---|---|---|
-| เอนจิน Cartoon Shorts | Caffeinated AI Studio | เจ้าของห้ามแจก แชร์ หรืออัปโหลดต่อ ทั้งตัวเต็ม บางส่วน และฉบับแก้ไข แต่ละคนต้องรับสำเนาของตัวเองจากเจ้าของบน Skool repo นี้จึงมีแค่โค้ดที่ *เรียกใช้* มัน **อย่าส่งไฟล์เอนจินเข้ามาใน issue หรือ pull request** |
-| ฟอนต์ Leelawadee | Microsoft | มากับ Windows เครื่องมือก๊อปจากเครื่องคุณไปใช้ตอนทำคลิป ไม่ได้แจกมาด้วย |
-| FFmpeg, NumPy, edge-tts | เจ้าของแต่ละโครงการ | ติดตั้งเองตาม README เสียง edge-tts มาจากบริการของ Microsoft ให้ดูเงื่อนไขของบริการก่อนใช้เชิงพาณิชย์ |
+| The Cartoon Shorts engine | Caffeinated AI Studio | Its owner does not allow passing it on, sharing or uploading it, whole or in part, changed or unchanged. Everybody gets their own copy from the owner on Skool. This repository only holds code that *calls* it. **Do not send engine files in an issue or a pull request.** |
+| Fonts (Leelawadee, Arial) | Microsoft and others | part of Windows. The tools copy them from your computer into your episode folder. Do not pass that folder's `fonts` on |
+| FFmpeg, NumPy, edge-tts | their projects | installed on your computer. The edge-tts voices come from a Microsoft service: read its terms before commercial use |
 
-แนวคิดเรื่องการวัดความนิ่ง แสง และสีเป็นตัวเลข ได้มาจาก Ricks Clips Style Kit (MIT, caesarscales) โค้ดและเกณฑ์ในนี้เขียนเอง
+The idea of measuring stillness, light and colour comes from the Ricks Clips Style Kit (MIT, caesarscales). The code and the limits here are our own.
 
 This project is not affiliated with or endorsed by Caffeinated AI Studio, Microsoft or Google.

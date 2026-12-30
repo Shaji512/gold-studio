@@ -1,5 +1,5 @@
 """Measures what a small model cannot judge by eye, shot by shot, and names the line that fixes it. Used by `ep.py beauty`.
-The idea of measured limits (motion, stillness, brightness, hues) comes from the Ricks Clips Style Kit (MIT, caesarscales); the code and the limits here are ours, set on EP04-EP06."""
+The idea of measured limits (motion, stillness, brightness, hues) comes from the Ricks Clips Style Kit (MIT, caesarscales); the code and the limits here are ours, set on finished films."""
 import subprocess
 import numpy as np
 

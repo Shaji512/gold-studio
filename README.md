@@ -1,112 +1,67 @@
-# Gold Studio · ทำการ์ตูนสั้นแนวตั้งภาษาไทยด้วยคำสั่งเดียว
+# Gold Studio
 
-ฉาก 3D 17 ที่ × 6 แสง ตัวละครลายเส้น เสียงพากย์ไทย ซับเด้ง เสียงประกอบ และเครื่องตรวจที่บอกว่าต้องแก้บรรทัดไหน
-ได้ไฟล์ mp4 1080×1920 60 เฟรมต่อวินาที พร้อมลง TikTok, Shorts และ Reels ใช้เองก็ได้ ให้ AI ใช้ก็ได้
+**Give this link to your AI and it makes cartoon Shorts.** One JSON file in, one finished video out: 1080x1920, 60 fps, 3D places, voices, captions, sounds.
 
-![ตลาดน้ำ](docs/stock-floating.jpg)
+[![Slightly large: click to play the film](docs/big-cat.gif)](docs/big-cat.mp4)
 
-ภาพนี้และ [ภาพครบทั้ง 17 ที่](docs/stock-places.jpg) เรนเดอร์ด้วยเอนจินสำเนามาตรฐาน คุณทำได้ภาพแบบนี้
+[Watch it with sound](docs/big-cat.mp4). Its whole source is [one JSON file](examples/big-cat/episode.json). No C++, no drawing, no image or video AI. Rendered with the standard engine, so your copy gives the same pictures.
 
-> **ต้องมีเอนจินของตัวเองก่อน** ชุดนี้เป็นฉาก เครื่องมือ และคู่มือ ส่วนตัววาดภาพคือ **Cartoon Shorts ของ Caffeinated AI Studio** ซึ่งเจ้าของไม่อนุญาตให้แจกต่อ จึงไม่ได้แนบมา รับสำเนาของคุณได้จากเจ้าของบน Skool
+## Use it
 
-## ติดตั้ง (Windows)
+Open an AI that can run commands on your computer (Claude Code, opencode, Codex, Cursor, Gemini CLI ...) and paste:
 
-ทดสอบบน Windows 11 เท่านั้น
+> Clone https://github.com/Shaji512/gold-studio, read AGENTS.md and follow it. Make a 40 second cartoon Short about **[your idea]**. Work until it says PROOF OK, look at the pictures, then give me the file.
 
-**1. โหลด repo นี้** กดปุ่ม Code → Download ZIP แล้วแตกไฟล์ เปิด PowerShell ในโฟลเดอร์นั้น
+The guide is written for middle-sized and small models: they only pick names from lists, and every mistake is reported together with its cure. A chat window that cannot run programs will not work.
 
-**2. ลง Python 3.9 ขึ้นไป** จาก [python.org](https://www.python.org/downloads/) (ติ๊ก Add to PATH) แล้วรัน
+## What you need
 
-```powershell
-python -m pip install -r requirements.txt
-```
+| | |
+|---|---|
+| **The engine: you have to get this yourself** | **Cartoon Shorts** by Caffeinated AI Studio, from its owner on Skool. It draws the pictures, and its licence does not allow anybody to pass it on, so it is not in here. Save `cartoon-shorts.zip` in your Downloads folder; `start.py` finds and unpacks it |
+| Windows 11 | the only system this was tested on |
+| Python 3.9 or newer | [python.org](https://www.python.org/downloads/), tick "Add to PATH" |
+| FFmpeg and a C++ compiler | `python start.py --all` installs them with winget |
 
-**3. ลง FFmpeg** แล้วเปิด PowerShell ใหม่
-
-```powershell
-winget install Gyan.FFmpeg
-```
-
-**4. ลงตัวคอมไพล์ C++** ติดตั้ง [MSYS2](https://www.msys2.org) เปิดหน้าต่าง UCRT64 พิมพ์ `pacman -S mingw-w64-ucrt-x86_64-gcc` แล้วเพิ่ม `C:\msys64\ucrt64\bin` ใน PATH
-
-**5. บอกที่อยู่ของเอนจิน**
+## By hand
 
 ```powershell
-python tools/ep.py engine "C:\ที่อยู่\cartoon-shorts"
+python start.py
 ```
-
-**6. ตรวจว่าครบ** ถ้าขาดอะไร มันบอกชื่อและวิธีลงให้
-
-```powershell
-python tools/ep.py doctor
-```
-
-## ทำคลิปแรก
-
 ```powershell
 python tools/ep.py new my-first-film
 ```
-
-ได้หนังตัวอย่าง 5 ช็อตที่ทำงานได้จริงใน `episodes/my-first-film` ลองทำให้จบก่อนแก้อะไร
-
 ```powershell
 python tools/ep.py voice my-first-film
 ```
-
 ```powershell
 python tools/ep.py draft my-first-film
 ```
-
 ```powershell
 python tools/ep.py finish my-first-film
 ```
 
-ไฟล์จบอยู่ที่ `episodes/my-first-film/out/my_first_film_final.mp4` ครั้งแรกช้ากว่าปกติเพราะต้องสร้างเอนจินก่อน
+The film lies in `episodes/my-first-film/out`. Then change the words and shots in `episodes/my-first-film/episode.json`; every field is explained in [AGENTS.md](AGENTS.md).
 
-จากนั้นเปลี่ยนเรื่อง แก้แค่ 2 ไฟล์
+`python tools/ep.py example big-cat` gives you the film above to take apart.
 
-| ไฟล์ | ใส่อะไร |
-|---|---|
-| `episode.json` | คำพูด จุดตัดภาพ ป้าย เสียงประกอบ เพลง |
-| `my_first_film.cpp` | ภาพแต่ละช็อต: ที่ แสง ตัวละคร เหตุการณ์ กล้อง |
+## 17 places, 6 lights
 
-## คำสั่งทั้งหมด
+![All places, standard engine](docs/places.jpg)
 
-| คำสั่ง | ทำอะไร |
-|---|---|
-| `doctor` | ตรวจว่าลงครบไหม |
-| `engine <โฟลเดอร์>` | จำที่อยู่เอนจินของคุณ |
-| `new <ชื่อ>` | สร้างตอนใหม่ (อังกฤษตัวเล็ก ตัวเลข ขีด) |
-| `example <ชื่อ>` | ลองตัวอย่าง `places` (ครบ 17 ที่) `floating-market` หรือ `starter-mynah` |
-| `voice <ชื่อ>` | ทำเสียงพากย์ จับเวลาทุกคำ ทำป้าย |
-| `check <ชื่อ>` | จับที่ผิดก่อนเรนเดอร์ |
-| `look <ชื่อ> [--shot ช็อต]` | แผ่นภาพไว้เปิดดู |
-| `draft <ชื่อ>` | ตรวจ + ให้คะแนน + ร่างครึ่งขนาด + วัดความสวย |
-| `finish <ชื่อ>` | เรนเดอร์เต็ม + เสียง + ซับ + ตรวจไฟล์จบ |
-| `skill` | ติดตั้งสกิลให้ Claude Code, Codex, opencode, Gemini CLI ที่มีในเครื่อง |
+Also ready: giants, ghosts, a UFO, things that fall, fly and break ([giants](docs/giants.jpg), [events](docs/events.jpg), [poses](docs/poses.jpg); these three pictures show figures of a richer engine, the standard one has four figures).
 
-ถูกตัดกลางคันให้รันคำสั่งเดิมซ้ำ ช็อตที่เสร็จแล้วไม่ทำใหม่
+## Your own voice and sounds
 
-## ให้ AI ทำแทน
+- **Voice:** free computer voices in many languages are built in (`python tools/ep.py voices en-US`). They need the internet: the text goes to a Microsoft service. For your own voice put one recording per line into `episodes/<film>/my-voice/`, named after the line: `n1.wav`, `n2.mp3`.
+- **Sounds and music:** 35 sounds and 4 tracks are included. They are synthetic, plain and free (CC0). Drop better ones into `assets/sounds` or `assets/music` and use the file name. Places to look: [Pixabay](https://pixabay.com/sound-effects/), [Freesound](https://freesound.org) (filter for CC0), [Mixkit](https://mixkit.co/free-sound-effects/). Check the licence of each before you publish.
 
-เปิด AI ที่แก้ไฟล์ในเครื่องได้ในโฟลเดอร์นี้ แล้วสั่งว่า
+## Good to know
 
-> อ่าน AGENTS.md แล้วทำคลิป 45 วินาทีเรื่อง … ทำจน PROOF OK และเปิดดูภาพก่อนส่ง
+- The score measures rhythm, light and movement. It does not know whether a joke is funny. Watch the film before you publish it.
+- Stopped half way? Run the same command again, finished shots are kept.
+- More control: [shots in C++](docs/cpp.md) · [all names](docs/names.md)
 
-## คู่มือ
+## Licence
 
-1. [เขียนเรื่องและตัดช็อต ทีละขั้น](docs/08-CUT-3D-SHOTS-TH.md)
-2. [ฉาก แสง เหตุการณ์ กล้อง ในบรรทัดเดียว](docs/09-BEAUTY-FOR-SMALL-MODELS-TH.md)
-3. [ตัวยักษ์ ของแตก ลุคหนัง สูตรเปิดเรื่องและจบเรื่อง](docs/10-GOD-MODE-TH.md)
-4. [ชื่อตัวละคร สีหน้า ท่า เสียง เพลง](docs/names-TH.md)
-
-## สิ่งที่ควรรู้ก่อน
-
-- **ภาพ `docs/stock-*.jpg` คือของที่สำเนามาตรฐานทำได้** ส่วนภาพ `09-` `10-` `11-` มาจากเอนจินที่ผู้ทำปรับแต่งเอง สำเนามาตรฐานมีตัวละคร 4 ตัว ไม่มีน้ำสะท้อนจริงและลุคหนัง เครื่องมืออ่านเอนจินของคุณแล้วใช้ตัวที่ใกล้ที่สุดแทนให้เอง ฉากทั้ง 17 ที่ยังใช้ได้
-- เสียงประกอบสังเคราะห์ขึ้นเอง จึงไม่ใช่มีมดัง อยากใช้เสียงอื่นให้วางไฟล์ใน `assets/sounds` แล้วเรียกด้วยชื่อไฟล์ ดูลิขสิทธิ์เสียงนั้นเองก่อนโพสต์
-- เสียงพากย์ฟรีต้องต่อเน็ต ข้อความที่พากย์ถูกส่งไปบริการของ Microsoft
-- คะแนนวัดจังหวะ แสง และการขยับ ไม่รู้ว่ามุกขำไหม ต้องเปิดดูเองทุกครั้ง
-
-## สิทธิ์ใช้งาน
-
-MIT ใช้ แก้ ขาย แจกต่อได้ ไม่ผูกมัด ขอแค่คงไฟล์ `LICENSE` ไว้ เสียงประกอบเป็น CC0 ส่วนของที่ไม่ใช่ของเราอยู่ใน [NOTICE.md](NOTICE.md)
+MIT: use it, change it, sell what you make with it. Keep the `LICENSE` file. What is not ours is listed in [NOTICE.md](NOTICE.md).

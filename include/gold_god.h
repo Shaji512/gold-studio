@@ -1,5 +1,5 @@
 // gold_god.h - what a story needs on top of a place: things that fly, fall, break and are held; giants; hero props; three more Thai places; camera hits.
-// One line each. Pictures: docs/10-god.jpg. Guide: docs/10-GOD-MODE-TH.md.   t = a name from clock.h, never a typed second.
+// One line each. Pictures: docs/giants.jpg. Guide: docs/cpp.md.   t = a name from clock.h, never a typed second.
 #pragma once
 #include "gold_worlds.h"
 #include "gold_market.h"
