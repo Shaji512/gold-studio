@@ -2,9 +2,8 @@
 """ep.py - one episode, a handful of commands. Everything about an episode lives in two files: episode.json (words, cuts, sounds) and <scene>.cpp (pictures).
 
   doctor                is everything here? prints what to install (run this first)
-  engine <folder>       tells the studio where your own copy of the engine lies
   new <slug>            folder with a small working film to change
-  example <name>        makes one of the examples: starter-mynah, floating-market, places
+  example <name>        makes one of the examples: big-cat, floating-market, places
   voices <language>     lists free voices, for example: voices en-US
   voice <slug>          speech at 1.00x -> voice.wav, words.json, clock.h, timing file, signs
   check <slug>          finds mistakes before anything is compiled
@@ -188,7 +187,8 @@ def cmd_example(a):
         print(f"{d}\nNow run: ep.py voice {d.name}")
         return
     os.chdir(d)
-    short("sheet", scene().resolve(), "--every", "1.5", "--cols", "8", "--width", "216")
+    market_signs()
+    engine.sheet(scene().resolve(), every=1.5, cols=8)
 
 
 # ---------------------------------------------------------------- skill: one master copy, many programs
@@ -208,14 +208,6 @@ def cmd_skill(a):
 
 
 # ---------------------------------------------------------------- setup
-def cmd_engine(a):
-    p = Path(a.folder).expanduser().resolve()
-    if not engine.good(p):
-        stop(f"{p} is not the engine: scripts/short.py and engine/src/kit.h must be inside")
-    engine.SAVED.write_text(json.dumps(dict(path=str(p))), encoding="utf-8")
-    print(f"Engine: {p}")
-
-
 def cmd_doctor(a):
     import importlib.util
     bad = 0
@@ -231,16 +223,9 @@ def cmd_doctor(a):
     has = shutil.which("ffmpeg") and shutil.which("ffprobe")
     filters = subprocess.run([FF, "-hide_banner", "-filters"], capture_output=True, text=True, errors="replace").stdout if has else ""
     line(has and " ass " in filters, "FFmpeg with libass", "winget install Gyan.FFmpeg   (then open a new terminal)")
-    line(any(shutil.which(c) for c in ("clang++", "g++")), "C++20 compiler (g++ or clang++)", "winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e")
+    line(shutil.which("g++"), "C++20 compiler (g++)", "winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e")
     line(all(f.exists() for f in FONTS), f"Font {FONT}" + ("" if THAI else " (no Thai letters: for Thai films add Thai Supplemental Fonts in the Windows settings)"), f"fonts are missing in {WINFONTS}")
-    try:
-        root = engine.find()
-        k = engine.names(root)
-        line(True, f"Engine {root}", "")
-        print(f"           {len(k['people'])} figures, mirror water: {'yes' if k['pool'] else 'no, painted water instead'}, film look: {'yes' if k['cine'] else 'no'}")
-        subprocess.run([sys.executable, str(STUDIO / "tools" / "engine.py"), "check"], env=dict(os.environ, PYTHONUTF8="1"))
-    except SystemExit:
-        line(False, "Engine Cartoon Shorts", "run python start.py, it says what to do")
+    line(True, "Engine: " + ", ".join(f"{len(v)} {k}" for k, v in engine.names().items()), "")
     if bad:
         stop(f"{bad} things are missing")
     print("DOCTOR OK. Next: python tools/ep.py new my-first-film")
@@ -493,7 +478,8 @@ def check_json(E, timed=True):
 
 
 def check_cpp(E):
-    from lint import lint_cpp_text, VALID_FACES, VALID_POSES, VALID_PEOPLE
+    VALID_PEOPLE, VALID_FACES, VALID_POSES = engine.names().values()
+    bad, warn = [], []
     if build.ready(E):
         text, bad = build.scene(E, scene().stem, VALID_FACES, VALID_POSES, VALID_PEOPLE)
         if bad:
@@ -501,13 +487,9 @@ def check_cpp(E):
         keep(scene(), text)
     raw = scene().read_text(encoding="utf-8-sig")
     code = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", lambda m: "\n" * m[0].count("\n"), raw, flags=re.S))
-    bad, warn = lint_cpp_text(code)
-    warn = [w for w in warn if "face.cast" not in w]
     line = lambda m: code[:m.start()].count("\n") + 1
     if re.search(r"[^\x00-\x7F]", code):
         bad.append('only plain English letters in the C++ file. Lettering belongs into episode.json "signs", shown with board(w, "id", ...)')
-    if re.search(r"\bpropLaptop\(", code):
-        bad.append("use propLaptopFacingActor(...) instead of propLaptop(...)")
     for m in re.finditer(r"\bcast\(\s*\*?\w+\s*,\s*\"([^\"]+)\"", code):
         if m[1] not in VALID_PEOPLE:
             bad.append(f'line {line(m)}: there is no figure "{m[1]}". Valid: {", ".join(sorted(VALID_PEOPLE))}')
@@ -695,28 +677,24 @@ def cmd_finish(a):
 
 
 # ---------------------------------------------------------------- pictures
-def short(*args):
-    market_signs()
-    keep("gold_engine.h", engine.header(engine.find()))
-    # RK_TIMING: the engine cannot open <scene>_timing.txt by itself when the path holds Thai letters, and then silently uses the lengths typed in the .cpp
-    env = dict(os.environ, PYTHONUTF8="1", **({"RK_TIMING": str(t.resolve())} if (t := Path(scene().stem + "_timing.txt")).exists() else {}))
-    if subprocess.run([sys.executable, str(STUDIO / "tools" / "engine.py"), *map(str, args)], env=env).returncode:
-        stop("the engine reported the error above")
+def timing():
+    return Path(scene().stem + "_timing.txt").resolve()
 
 
 def cmd_look(a):
     cmd_check(a)
+    market_signs()
     if a.shot:
-        short("sheet", scene().resolve(), "--shot", a.shot, "--every", "0.25", "--cols", "6", "--width", "300")
+        engine.sheet(scene().resolve(), timing(), every=0.25, cols=6, width=300, shot=a.shot)
     else:
-        short("sheet", scene().resolve(), "--every", "0.9", "--cols", "9", "--width", "216")
+        engine.sheet(scene().resolve(), timing())
     print("Open that picture now and answer the 6 questions in AGENTS.md.")
 
 
 def cmd_film(a):
     cmd_check(a)
-    short("preview" if a.half else "film", scene().resolve())
-
+    market_signs()
+    engine.film(scene().resolve(), timing(), a.half)
 
 # ---------------------------------------------------------------- beauty: numbers for what a small model cannot judge by eye
 def cmd_beauty(a):
@@ -926,11 +904,9 @@ def cmd_proof(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("doctor", cmd_doctor), ("engine", cmd_engine), ("new", cmd_new), ("example", cmd_example), ("skill", cmd_skill), ("voice", cmd_voice), ("voices", cmd_voices), ("check", cmd_check), ("look", cmd_look), ("film", cmd_film), ("score", cmd_score), ("draft", cmd_draft), ("finish", cmd_finish), ("beauty", cmd_beauty), ("sound", cmd_sound), ("proof", cmd_proof)):
+    for name, fn in (("doctor", cmd_doctor), ("new", cmd_new), ("example", cmd_example), ("skill", cmd_skill), ("voice", cmd_voice), ("voices", cmd_voices), ("check", cmd_check), ("look", cmd_look), ("film", cmd_film), ("score", cmd_score), ("draft", cmd_draft), ("finish", cmd_finish), ("beauty", cmd_beauty), ("sound", cmd_sound), ("proof", cmd_proof)):
         q = sub.add_parser(name)
-        if name == "engine":
-            q.add_argument("folder")
-        elif name not in ("skill", "doctor"):
+        if name not in ("skill", "doctor"):
             q.add_argument("slug")
         if name == "look":
             q.add_argument("--shot")

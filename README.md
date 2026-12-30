@@ -4,7 +4,7 @@
 
 [![Slightly large: click to play the film](docs/big-cat.gif)](docs/big-cat.mp4)
 
-[Watch it with sound](docs/big-cat.mp4). Its whole source is [one JSON file](examples/big-cat/episode.json). No C++, no drawing, no image or video AI. Rendered with the standard engine, so your copy gives the same pictures.
+[Watch it with sound](docs/big-cat.mp4). Its whole source is [one JSON file](examples/big-cat/episode.json). No C++, no drawing, no image or video AI. Everything that made it is in this repository, so your copy gives the same pictures.
 
 ## Use it
 
@@ -18,8 +18,7 @@ The guide is written for middle-sized and small models: they only pick names fro
 
 | | |
 |---|---|
-| **The engine: you have to get this yourself** | **Cartoon Shorts** by Caffeinated AI Studio, from its owner on Skool. It draws the pictures, and its licence does not allow anybody to pass it on, so it is not in here. Save `cartoon-shorts.zip` in your Downloads folder; `start.py` finds and unpacks it |
-| Windows 11 | the only system this was tested on |
+| Windows 11 | the only system this was tested on. Any graphics chip with OpenGL 4.1; it was built on an Intel one inside a laptop |
 | Python 3.9 or newer | [python.org](https://www.python.org/downloads/), tick "Add to PATH" |
 | FFmpeg and a C++ compiler | `python start.py --all` installs them with winget |
 
@@ -45,11 +44,23 @@ The film lies in `episodes/my-first-film/out`. Then change the words and shots i
 
 `python tools/ep.py example big-cat` gives you the film above to take apart.
 
+## 15 people, 58 faces, 32 poses
+
+![All people](docs/people.jpg)
+
+[All faces](docs/faces.jpg) · [all poses](docs/poses.jpg)
+
 ## 17 places, 6 lights
 
-![All places, standard engine](docs/places.jpg)
+![All places](docs/places.jpg)
 
-Also ready: giants, ghosts, a UFO, things that fall, fly and break ([giants](docs/giants.jpg), [events](docs/events.jpg), [poses](docs/poses.jpg); these three pictures show figures of a richer engine, the standard one has four figures).
+## Giants, ghosts, a UFO, things that fall, fly and break
+
+![All events](docs/events.jpg)
+
+## The engine
+
+`engine/` is our own, written for this project: about 1000 lines of C++ and OpenGL, no libraries. Water that mirrors the scene, soft shadows, clouds and milky way, glow, soft focus, 14 painted surfaces, people that talk, blink and walk. It draws about 20 full-size frames a second on a laptop chip, two shots at a time, and keeps every shot that did not change. `start.py` finds the compiler; the engine builds itself at the first draft.
 
 ## Your own voice and sounds
 

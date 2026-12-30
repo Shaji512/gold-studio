@@ -5,13 +5,7 @@
 #include <optional>
 namespace fm {
 using namespace rk; using namespace gk; using namespace gw;
-#if GOLD_POOL
 inline auto& pool(World& w) { return w.pool; }
-#else   // no mirror water in this engine: the height and the wakes are kept here, the water itself is painted
-struct Wake { vec2 at, dir{0, 1}; double k = 0; };
-struct Pool { double y = 0; vec2 lo{-40, -80}, hi{40, 12}; std::string deep = "#0a2a38"; double ripple = 1, shine = 1; std::vector<Wake> wakes; };
-inline std::optional<Pool>& pool(World& w) { static std::map<World*, std::optional<Pool>> M; return M[&w]; }
-#endif
 using Fn = std::function<double(double)>; using Prof = std::vector<vec2>;
 inline Mat pl(const std::string& c, bool loc = false, double e = 0) { return surf(c, {.pattern = Pat::None, .rough = 0.85, .emit = e, .side = Side::Double, .local = loc}); }
 inline Mat wood(const std::string& c, bool loc = false, double w = 4.6, double h = 0.21) { return surf(c, {.pattern = Pat::Planks, .w = w, .h = h, .rough = 0.72, .ink = 0.42, .local = loc}); }
@@ -77,16 +71,7 @@ inline N krathong() { N g = group(); Mat lf = pl("#2f7a48", true); g->add(lathe(
 inline WorldP canal(const std::string& light = "night", int seed = 0) {
   const bool night = light == "night", dim = night || light == "dusk" || light == "storm"; auto w = night ? std::make_shared<World>("night") : air(light, "river", 0.5); Look& L = w->look; if (night) { w->sun({-0.35, 0.62, 0.20}); L.sun = {"#9fb2ff", 0.85}; L.amb = {"#4a58c8", 0.95}; L.side = {"#5a4a98", 0.50}; L.bounce = {"#c0602c", 0.42}; L.sky = {"#0a0d33", "#2b2a72", "#7a4684"}; L.clouds = 0.12; L.stars = 0; L.moon = 0; L.expo = 1.12; L.bloom = 0.34; L.bloomAt = 1.25; L.vig = 0.34; L.sat = 1.06; L.lamp = 1; L.lift = 0.05;
   breathe(*w, {.place = "river", .time = "night", .strength = 0.6, .ground = 0}); L.fogCol = "#3a2550"; L.haze = 0.62; L.hazeLen = 40; L.hazeFrom = 6; L.mist = 0; L.veil = 0.10; L.face.cast = "#ffdcc4"; } w->lamps.clear(); if (light == "dusk") { L.amb.k *= 0.8; L.side.k *= 0.8; } pool(*w) = Pool{.y = 0, .lo = {-14, -90}, .hi = {14, 12}, .deep = night ? "#0a2340" : light == "dusk" ? "#2a2c58" : light == "storm" ? "#22404a" : "#14606a", .shine = night ? 1.0 : 0.85}; 
-#if GOLD_CINE
   w->cine = Cine{.air = dim ? 1.0 : 0.25, .wrap = dim ? 0.45 : 0.2, .grade = night ? 1.0 : 0.6};
-#endif
-#if !GOLD_POOL
-  if (!dim) gw::water(*w, light, 0, 12, -90, 28);
-  else {   // dark water with the glitter of the lanterns on it
-    N wt = mesh(planeGeo(28, 102), surf(night ? "#0b1c3c" : pool(*w)->deep, {.pattern = Pat::None, .rough = 0.7, .bump = 0.6, .bumpScale = 0.9, .sheen = night ? "#7a3c5c" : "#c07a5a", .local = true}), {0, 0, -39}, euler(-PI / 2, 0, 0)); wt->cast = false; wt->dynamic = true; w->add(wt); Node* q = wt.get(); w->tick([=](double t, World&) { q->pos.x = 0.25 * std::sin(0.4 * t); });
-    glints(*w, {0, 0.01, -9}, 3.0, 16, 260, "#ffa050", 0.30); glints(*w, {0, 0.01, -5}, 2.8, 10, 90, "#b9c4ff", 0.24);
-  }
-#endif
   w->nearShadow = {{0, 1, -3}, 18}; w->farShadow = {{0, 0, -20}, 70, 200}; auto lamp = [&](vec3 p, double k, double d = 7, const char* c = "#ffae6c") { w->lamps.push_back({p, hex(c), k * (night ? 1.0 : dim ? 0.8 : 0.25), d}); };
   N s = group(); const char* sg[] = {"noodle", "coconut", "coffee", "padthai", "fruit", "lantern"}; double HX = 3.35; int i = 0; const int S = seed; for (double z : {-3.2, -7.9, -18.4, -22.9, -27.5}) { s->add(put(shop({.w = 4.35, .two = i != 1 && i != 4, .gable = (i + S) % 3 == 1, .k = i + S, .sign = sg[(i + S) % 6], .bare = i ? 0 : 6}), {-HX, 0, z}, PI / 2)); if (i < 4) lamp({-HX + 0.9, 2.45, z}, 2.0); i++; } for (double z : {-3.6, -8.3, -12.9, -17.4, -22.0, -26.8}) { s->add(put(shop({.w = 4.35, .two = i % 3 != 1, .gable = (i + S) % 3 == 0, .k = i + S, .sign = sg[(i + 3 + S) % 6]}), {HX, 0, z}, -PI / 2)); if (z > -23) lamp({HX - 0.9, 2.45, z}, 2.0); i++; } s->add(put(shop({.w = 4.4, .gable = true, .k = 2, .sign = "lantern"}), {-9.6, 0, -13.2}, PI / 2)); lamp({-8.6, 2.4, -13.2}, 2.0);
   { double Z = -20.3; Mat rd = pl("#c23a2a"), dk = wood("#7d5a40"); int n = 26; auto X = [](double u) { return lerp(-3.3, 3.3, u); }; auto A = [](double u) { return 1.15 + 1.75 * std::sin(PI * u); }; for (int k = 0; k < n; k++) { double u = k / (double)n, v = (k + 1) / (double)n; for (int q : {-1, 1}) { double z = Z + q * 0.75; s->add(bar({X(u), A(u) - 0.1, z}, {X(v), A(v) - 0.1, z}, 0.16, rd, true)); s->add(bar({X(u), A(u) + 0.85, z}, {X(v), A(v) + 0.85, z}, 0.09, rd, true)); if (k % 2) s->add(bar({X(u), A(u), z}, {X(u), A(u) + 0.85, z}, 0.06, rd)); } s->add(box({6.6 / n * 1.25, 0.06, 1.5}, {X((u + v) / 2), A((u + v) / 2), Z}, dk, {.rot = {0, 0, std::atan2(A(v) - A(u), 6.6 / n)}})); } for (int k = 1; k < 8; k++) s->add(lantern(k % 2, 0, 0.95, {X(k / 8.0), A(k / 8.0) - 0.2, Z + 0.85})); lamp({0, 2.2, Z + 1.4}, 2.0); }
@@ -110,7 +95,7 @@ inline WorldP canal(const std::string& light = "night", int seed = 0) {
 inline void seller(World& w, vec3 at, const std::string& who, const std::string& umbrella = "#b8322a", int k = 0, bool hat = false) {
   if (pool(w)) at.y = pool(w)->y; N b = hull(3.3, 0.95, 0.26, "#6a4530", "#a87448"); for (int i = 0; i < 4; i++) b->add(basket(i + k, 0.74, {-0.05 + i * 0.36, 0.16, i % 2 ? 0.1 : -0.1})); if (!umbrella.empty()) { Mat a = pl(umbrella, true), c = pl("#efe3cc", true); for (int i = 0; i < 12; i++) b->add(mesh(latheGeo({{1.0, 0}, {.55, .22}, {.001, .36}}, 2, i * PI / 6, PI / 6), i % 2 ? a : c, {-0.35, 2.05, 0})); b->add(bar({-0.35, 0.1, 0}, {-0.35, 2.4, 0}, 0.04, pl("#c9a566", true), true)); } b->add(bar({1.0, 0.2, 0.44}, {1.0, 0.98, 0.44}, 0.035, pl("#4a2e22", true))); b->add(lantern(0, 0, 0.7, {1.0, 0.97, 0.44}));
   N g = group({bake(b)}); g->dynamic = true; g->pos = at; g->rot = euler(0, -PI / 2 + 0.22 * (at.x < 0 ? 1 : -1), 0); w.add(g); Node* n = g.get(); w.tick([=](double t, World& W) { double u = 0; if (pool(W)) for (auto& e : pool(W)->wakes) u = std::max(u, e.k * std::exp(-std::pow((e.at.y - 1.2 - at.z) / 2.6, 2))); quat r = euler(0, -PI / 2 + 0.22 * (at.x < 0 ? 1 : -1), 0); n->pos.y = at.y + 0.02 * std::sin(1.5 * t + k) + 0.05 * u * std::sin(4.6 * t); n->rot = r * euler((0.02 + 0.06 * u) * std::sin((1.2 + 2.8 * u) * t + k), 0, 0); }); w.lamps.push_back({at + vec3{at.x < 0 ? 0.6 : -0.6, 1.1, 1.5}, hex("#ff9a4a"), 1.1, 5}); if (who.empty()) return;
-  auto a = w.keep(std::make_shared<Actor>(gold_engine::person(who), ActorOpt{.at = {-0.95, 0.16, 0}, .seated = false, .groundShadow = false})); g->add(a->node); a->key({.t = 0, .dur = 0, .face = "content", .pose = "sitFloor", .yaw = at.x < 0 ? 0.5 : -0.5}); a->key({.t = 1.4 + 0.3 * k, .dur = 0.4, .face = "happy", .yaw = at.x < 0 ? 0.9 : -0.9}); a->live(w); if (hat) { N h = straw(); h->pos = vec3{-0.95, 0.16 + a->headAbove(), 0} + h->pos; g->add(h); }
+  auto a = w.keep(std::make_shared<Actor>(who, ActorOpt{.at = {-0.95, 0.16, 0}, .seated = false, .groundShadow = false})); g->add(a->node); a->key({.t = 0, .dur = 0, .face = "content", .pose = "sitFloor", .yaw = at.x < 0 ? 0.5 : -0.5}); a->key({.t = 1.4 + 0.3 * k, .dur = 0.4, .face = "happy", .yaw = at.x < 0 ? 0.9 : -0.9}); a->live(w); if (hat) { N h = straw(); h->pos = vec3{-0.95, 0.16 + a->headAbove(), 0} + h->pos; g->add(h); }
 }
 /** The long red boat with a reed roof, lanterns and flowers. Bow along +x, 4.9 long. People stand at {0.62, 0.155, 0.10} and {-1.85, 0.16, -0.30}: boat->add(actor->node) with ActorOpt{.groundShadow = false}. */
 inline N lanternBoat() {
@@ -133,9 +118,7 @@ inline WorldP floating(const std::string& light, int seed) {
   for (int q : {-1, 1}) { s->add(mesh(sphereGeo(0.10, 14, 10), po, {q * 1.42, 1.08, -1.35})); s->add(bar({q * 1.42, 0.98, -1.35}, {q * 1.10, 1.12, -1.35}, 0.04, po, true)); s->add(lantern(q == k ? 1 : 0, 0, 0.62, {q * 1.10, 1.08, -1.35})); w->lamps.insert(w->lamps.begin(), {{q * 1.0, 0.95, -0.95}, hex("#ffb070"), light == "night" ? 1.5 : light == "dusk" || light == "storm" ? 1.0 : 0.3, 4.5}); s->add(basket(q + 2 + seed, 0.8, {q * 1.12, 0, -0.95})); }
   if (light == "night") w->look.expo *= 1.28;   // bright enough for a phone outdoors
   w->add(bake(s)); 
-#if GOLD_CINE
   w->cine->focus = 4; w->tick([](double, World& q) { q.cine->focus = std::max(1.2, length(q.cam.pos - vec3{0, 1.1, -0.2})); });
-#endif
    return w;
 }
 inline const bool floatingPlace = [] { morePlaces()["floating"] = floating; return true; }();

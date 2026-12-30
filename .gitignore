@@ -1,6 +1,5 @@
 episodes/
-engine-path.json
-cartoon-shorts/
+engine/build/
 __pycache__/
 *.pyc
 out/

@@ -4,7 +4,7 @@ Only for people and large models who want more than the JSON offers: own sets, t
 
 **Switch:** take `"place"` out of every shot in `episode.json`, so that a shot is only `{"id": "s01_box", "from": "n1"}`. From then on the `.cpp` is yours and nothing overwrites it. Words, signs, sounds and music stay in the JSON. All commands stay the same.
 
-Examples: `python tools/ep.py example starter-mynah` (a bird, signs, hats, own camera paths), `floating-market`, `places`.
+Examples: `python tools/ep.py example floating-market` (one long take, boats, own camera path), `python tools/ep.py example places`.
 
 ## One shot
 
@@ -73,12 +73,12 @@ What is thrown, broken or eaten must be seen going. Never `visible = t < ...` al
 
 ## Film look and water
 
-`cinema(*w);` after `epic(...)`: glowing haze around lamps, rim light, soft background. `water(*w, -0.5);`: water that mirrors the scene. Both need an engine with `Cine` and `Pool` (`ep.py doctor` tells). With the standard engine `cinema` does nothing and the water is painted.
+`cinema(*w);` after `epic(...)`: glowing haze around lamps, rim light, soft background. `water(*w, -0.5);`: water that mirrors the scene.
 Boats: `fm::glide(*w, boat, {-1, 0, -14}, {0.3, 0, -4}, 0, len);` with `N boat = fm::lanternBoat();`. Do not `w->add` it as well. Full code: `examples/floating-market`.
 
 ## Own things
 
-5 to 15 round shapes in 3 or 4 strong colours, and the part that says what it is far too big. Look at `durian`, `mallet`, `crown` in `include/gold_god.h` and `struct Bird` in `include/gold_kit.h`. What moves gets its own `group()`. More ready props: `gold::prop...` in `include/gold_props.h`; rooms and streets: `gold_places.h`, `gold_hacker_sets.h`, and `bridge stairs under openPlace` in `gold_kit.h`.
+5 to 15 round shapes in 3 or 4 strong colours, and the part that says what it is far too big. Look at `durian`, `mallet`, `crown` in `include/gold_god.h` and `struct Bird` in `include/gold_kit.h`. What moves gets its own `group()`. Small sets: `bridge stairs under openPlace` in `gold_kit.h`. Shapes, materials, lights and cameras of the engine: `engine/kit.h`, one short file.
 
 ## Repairs
 

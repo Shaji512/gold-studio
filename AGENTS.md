@@ -16,7 +16,7 @@ python start.py
 - `READY`: go on.
 - It says your Python is too old: write `py -3` instead of `python` from now on.
 - `NOT READY`: it prints what to do. Programs: ask the user, then `python start.py --all`.
-- `THE ENGINE IS MISSING`: tell the user the text it prints. The engine is a separate program that this repository is not allowed to contain. Do not look for a copy, do not write a replacement. You can already write the story: `new`, `voice` and `check` work without it.
+- Nothing else is needed. The engine that draws the pictures is in `engine/` and builds itself the first time.
 
 ## The loop
 
@@ -31,7 +31,7 @@ python start.py
 
 - Changed a word? Run `voice` again. Changed only shots? Run `draft` again; unchanged shots are kept.
 - `WRONG` and `FIX` lines name the mistake and the cure. Do that, nothing else. Same line three times: replace the shot.
-- `draft` takes minutes, `finish` about 10 to 20 minutes for 45 seconds of film. Run them without a short timeout. Cut off? Run the same command again, finished shots are kept.
+- `draft` takes about a minute, `finish` 2 to 10 minutes for 45 seconds of film, slower on an old computer. Run them without a short timeout. Cut off? Run the same command again, finished shots are kept.
 - The lists below are complete. Do not read the code in `tools`, `include` or the engine, it costs time and changes nothing.
 - Before you write, read `examples/big-cat/episode.json`: a whole film, 15 shots, made this way.
 
@@ -92,7 +92,7 @@ The recipe: calm before the word, everything on the word (event + reaction + sha
 | `hits` | `shake`, `punchIn`, `speedLines`, each with `on` |
 | `sign` | id of a board from `"signs"` |
 | `bright` | 1.4 lighter, 0.7 darker. Only when `draft` asks for it |
-| `look` | `cinema`: film look, only visible with an engine that has it |
+| `look` | `cinema`: film look, soft background and glowing lamps |
 
 At least 5 places and 3 lights in a film. `storm` at most twice.
 
@@ -100,9 +100,9 @@ At least 5 places and 3 lights in a film. `storm` at most twice.
 
 | Field | Values |
 |---|---|
-| `who` | `gus` bald man, moustache · `ivy` woman, bob, red dress · `leo` curly hair, striped shirt · `max` glasses, red hair |
-| `face` | `cheerful content happy grin laugh smug wink relieved` · `nervous nervousPeak panic shock surprised terror wince` · `sad tired dazed asleep deadpan` · `angry mean stern suspicious notice glance` |
-| `pose` | upright: `stand relaxed armsUp handOnHip hipsHands holdPhone point pockets shrug slump strut think wave wobbly` · thrown over, only for a blow or a jump: `brace duck flyBack stepIn sitFloor tuck` |
+| `who` | `gus` old man, moustache, bow tie · `ivy` bob, red dress · `leo` curls, striped shirt · `max` red hair, round glasses · `ken` black spikes, blue hoodie · `ton` purple cap, yellow hoodie · `som` bun, apron · `mali` girl, pigtails, pink dress · `fah` long blue hair · `yai` grandmother, glasses, apron · `delta` black curls, green jacket · `boss` suit, black moustache · `rock` bald, black beard, red suit · `dr` old, glasses, white coat · `kong` grey beard, green jacket |
+| `face` | `cheerful content happy grin laugh smug wink relieved` · `nervous nervousPeak panic shock surprised terror wince` · `sad tired dazed asleep deadpan` · `angry mean stern suspicious notice glance` · strong ones for the punchline: `mindBlown rageMax crying uglyCry evilLaugh starStruck loveStruck moneyHungry knockedOut dizzySpiral villainPlot puppyEyes deadInside godAwakened` |
+| `pose` | upright: `stand relaxed armsUp handOnHip hipsHands holdPhone point pockets shrug slump strut think wave wobbly crossed facepalm victory flex beg laughHard typingFury hug` · thrown over, only for a blow or a jump: `brace duck flyBack stepIn sitFloor tuck star levitate` |
 | `reacts` | list of `{"on", "face", "pose"}`. Leave out `pose` to keep the hands as they are |
 | `says` | line id: the mouth moves. With `mood`: `calm worried angry shout happy` |
 | `at` | `left`, `center`, `right`. Two figures: first left, second right |
@@ -120,7 +120,7 @@ At least 5 places and 3 lights in a film. `storm` at most twice.
 | Sky and light | `lightning` `fireworks` `beam` `sparkle` |
 | Bits | `burst` `confetti` `coinRain` `fightCloud` `splash` (only river, sea, reef, floating) |
 
-Pictures: `docs/places.jpg`, `docs/events.jpg`, `docs/giants.jpg`, `docs/poses.jpg`. (The last three show figures of a richer engine; the names work the same.)
+Pictures: `docs/people.jpg`, `docs/faces.jpg`, `docs/poses.jpg`, `docs/places.jpg`, `docs/events.jpg`. All names: `docs/names.md`.
 
 ### Props: build one thing of your story
 
@@ -165,7 +165,6 @@ A "no" is repaired before `finish`. If you cannot open pictures, go on, and tell
 
 ## Rules
 
-- Never put engine files into a public place, an issue or a pull request.
 - Never print an API key. Never publish for the user.
 - `PROOF OK` is measured, not seen. Do not call a film done on numbers alone.
 - Report: link to `episodes/<slug>/out/<name>_final.mp4`, the story in two lines, the length, score, beauty and proof results, and what was not checked. You cannot hear: ask the user to listen before publishing.

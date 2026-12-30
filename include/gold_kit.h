@@ -2,16 +2,9 @@
 // Use it with docs/cpp.md. Copied into each episode by `ep.py new`; signs/ sits next to it.
 // Axes: x right, y up, z towards the camera. Metres. A standing figure's head is at about y = 1.45. Actors stand near z = -0.4 .. 0.
 #pragma once
-#include "gold_hacker_sets.h"
+#include "kit.h"
 #include <fstream>
 #include <filesystem>
-#if __has_include("gold_engine.h")
-#include "gold_engine.h"   // written by ep.py: what this copy of the engine can do
-#else
-#define GOLD_POOL 0
-#define GOLD_CINE 0
-namespace gold_engine { inline std::string person(const std::string& n) { return n; } inline std::string face(const std::string& n) { return n; } inline std::string pose(const std::string& n) { return n; } }
-#endif
 namespace gk {
 using namespace rk;
 using WorldP = std::shared_ptr<World>;
@@ -188,11 +181,11 @@ inline void feathers(World& w, vec3 at, double t0, int n, double seed = 1, doubl
 
 // ================================================================== acting: no field order to remember
 /** Puts a figure on its feet at `at`. Give it start() next and finish with live(). */
-inline ActorP cast(World& w, const std::string& who, vec3 at, double base = 0) { auto a = w.keep(std::make_shared<Actor>(gold_engine::person(who), ActorOpt{.at = at, .base = base, .fps = 60})); w.add(a->node); return a; }
+inline ActorP cast(World& w, const std::string& who, vec3 at, double base = 0) { auto a = w.keep(std::make_shared<Actor>(who, ActorOpt{.at = at, .base = base, .fps = 60})); w.add(a->node); return a; }
 /** How it looks on the first frame. yaw: -1.5 .. 1.5, positive looks to picture right. */
-inline void start(ActorP a, const std::string& face, const std::string& pose, double yaw = 0) { a->key({.t = 0, .dur = 0, .face = gold_engine::face(face), .pose = gold_engine::pose(pose), .yaw = yaw}); }
+inline void start(ActorP a, const std::string& face, const std::string& pose, double yaw = 0) { a->key({.t = 0, .dur = 0, .face = face, .pose = pose, .yaw = yaw}); }
 /** The punch: at second t face and pose snap over with an overshoot. pose "" keeps the pose. pop 0.6 small, 0.9 normal, 1.2 huge. */
-inline void react(ActorP a, double t, const std::string& face, const std::string& pose = "", double pop = 0.9) { a->key({.t = t, .dur = 0.12, .ease = "back", .face = gold_engine::face(face), .pose = gold_engine::pose(pose), .pop = pop}); }
+inline void react(ActorP a, double t, const std::string& face, const std::string& pose = "", double pop = 0.9) { a->key({.t = t, .dur = 0.12, .ease = "back", .face = face, .pose = pose, .pop = pop}); }
 /** Mouth moves from t0 to t1. mood: calm, worried, angry, shout. */
 inline void say(ActorP a, double t0, double t1, const std::string& mood = "calm") { a->key({.t = t0, .dur = 0.08, .talk = mood}); a->key({.t = t1, .dur = 0.10, .talk = "off"}); }
 /** Walks to `to`. A natural pace is about 1 m per second. */
