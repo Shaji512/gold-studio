@@ -1,0 +1,35 @@
+{
+  "title": "เบ็ดของเก่ง",
+  "voices": {
+    "N": {"voice": "th-TH-NiwatNeural", "pitch": "+0Hz", "color": "#FFFFFF"},
+    "K": {"voice": "en-US-AndrewMultilingualNeural", "pitch": "+30Hz", "color": "#7AE2FF"}
+  },
+  "lines": [
+    {"id": "n1", "who": "N", "text": "เก่งไปทะเล |{calm}หวังจะพักผ่อน", "gap": 0.35},
+    {"id": "n2", "who": "N", "text": "ลองหย่อนเบ็ด |{hit}ได้พญานาค", "gap": 1.00, "punch": true},
+    {"id": "k1", "who": "K", "text": "ผมขอโทษครับ |ผมไม่ได้ตั้งใจ", "gap": 0.75, "punch": true},
+    {"id": "n3", "who": "N", "text": "พญานาคบอก |{free}ไม่เป็นไร", "gap": 0.40},
+    {"id": "n4", "who": "N", "text": "คันพอดี |ให้{rich}ทองทั้งถ้ำ", "gap": 1.10, "punch": true}
+  ],
+  "shots": [
+    {"id": "s01_sea", "from": "n1"},
+    {"id": "s02_pull", "from": "n2"},
+    {"id": "s03_beg", "from": "k1"},
+    {"id": "s04_court", "from": "n3"},
+    {"id": "s05_gold", "from": "n4"}
+  ],
+  "signs": {
+    "shop": {"bg": "#14181F", "edge": "#FFD43B", "big": "ตัวอย่างป้าย", "bigColor": "#FFD43B", "small": "บรรทัดเล็ก", "smallColor": "#FFFFFF"}
+  },
+  "sfx": [
+    {"at": "n2.hit", "sound": "boom", "len": 0.9, "gain": 0.4},
+    {"at": "n2.end", "sound": "bonk", "len": 0.9},
+    {"at": "k1.end", "sound": "crickets", "len": 0.75},
+    {"at": "n4.end", "sound": "cash", "len": 1.0}
+  ],
+  "music": [
+    {"from": "s01_sea", "track": "04"},
+    {"from": "s02_pull", "track": "03"},
+    {"from": "s05_gold", "track": "01"}
+  ]
+}

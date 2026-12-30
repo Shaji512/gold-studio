@@ -1,0 +1,8 @@
+episodes/
+engine-path.json
+cartoon-shorts/
+__pycache__/
+*.pyc
+out/
+*.key
+.env
